@@ -1,0 +1,24 @@
+{
+  "appName": "まなびドリル",
+  "categories": [
+    {
+      "id": "kanji",
+      "name": "漢字の読み",
+      "subject": "国語",
+      "accent": "#C84B31",
+      "accentSoft": "#FDF1EE",
+      "description": "学校の漢字テスト例文から、太字の読み方と意味をマスター"
+    }
+  ],
+  "sets": [
+    {
+      "id": "kanji-11-moai",
+      "categoryId": "kanji",
+      "title": "第11回漢字テスト",
+      "subtitle": "モアイは語る〜（全20問）",
+      "questionCount": 20,
+      "dataFile": "./data/sets/kanji-11-moai.json",
+      "tags": ["国語", "漢字の読み", "P119〜"]
+    }
+  ]
+}

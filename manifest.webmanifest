@@ -1,0 +1,17 @@
+{
+  "name": "まなびドリル",
+  "short_name": "まなびドリル",
+  "description": "スマホでサクッと学べてテスト結果も記録できる学習アプリ",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FAF8F3",
+  "theme_color": "#FAF8F3",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
