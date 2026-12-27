@@ -19,6 +19,15 @@
       "questionCount": 20,
       "dataFile": "./data/sets/kanji-11-moai.json",
       "tags": ["国語", "漢字の読み", "P119〜"]
+    },
+    {
+      "id": "kanji-12-moai",
+      "categoryId": "kanji",
+      "title": "第12回漢字テスト",
+      "subtitle": "モアイは語る〜（全20問）",
+      "questionCount": 20,
+      "dataFile": "./data/sets/kanji-12-moai.json",
+      "tags": ["国語", "漢字の読み", "P125〜"]
     }
   ]
 }
