@@ -16,3 +16,5 @@ GitHub Pages でそのまま無料公開でき、ホーム画面に追加する�
 ## 新しいカテゴリ・テストを追加する方法
 1. `data/sets/` に新しい JSON ファイルを追加する（`data/sets/kanji-11-moai.json` を参考に作成）
 2. `data/manifest.json` の `categories`（新教科の場合）と `sets` に1件追加してプッシュすると、自動で画面に反映されます。
+
+詳細なJSONフォーマット・品質ルール・検証手順は [AGENTS.md](./AGENTS.md) にまとめています。
