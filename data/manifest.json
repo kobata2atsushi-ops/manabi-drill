@@ -29,6 +29,33 @@
       "tags": ["数学", "中2", "証明", "合同"]
     },
     {
+      "id": "math-g2-proof-vertical",
+      "categoryId": "math",
+      "title": "証明の進め方 穴埋め特訓②",
+      "subtitle": "中点と対頂角（AC = BD を証明・全5ステップ）",
+      "questionCount": 5,
+      "dataFile": "./data/sets/math-g2-proof-vertical.json",
+      "tags": ["数学", "中2", "証明", "対頂角"]
+    },
+    {
+      "id": "math-g2-proof-bisector",
+      "categoryId": "math",
+      "title": "証明の進め方 穴埋め特訓③",
+      "subtitle": "角の二等分線と共通な辺（BD = CD を証明・全5ステップ）",
+      "questionCount": 5,
+      "dataFile": "./data/sets/math-g2-proof-bisector.json",
+      "tags": ["数学", "中2", "証明", "共通な辺"]
+    },
+    {
+      "id": "math-g2-proof-sss-kite",
+      "categoryId": "math",
+      "title": "証明の進め方 穴埋め特訓④",
+      "subtitle": "3組の辺と共通な辺（∠B = ∠D を証明・全5ステップ）",
+      "questionCount": 5,
+      "dataFile": "./data/sets/math-g2-proof-sss-kite.json",
+      "tags": ["数学", "中2", "証明", "3組の辺"]
+    },
+    {
       "id": "math-g2-t2-diagnostic-14",
       "categoryId": "math",
       "title": "中2数学 弱点診断テスト（二学期まで）",

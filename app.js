@@ -349,6 +349,118 @@
         </svg>
       `;
     }
+    if (diagramId === 'proof-bowtie-ac-bd' || diagramId === 'proof-bowtie-ac-bd-hi') {
+      const hi = diagramId === 'proof-bowtie-ac-bd-hi';
+      return `
+        <svg viewBox="0 0 250 176" role="img" aria-label="線分ABとCDが点Oで交わり、AO=BO、CO=DOとなる2つの三角形AOCとBODの図">
+          ${
+            hi
+              ? `
+                <polygon points="56,36 125,86 64,134" fill="#E3F1E9"/>
+                <polygon points="194,136 125,86 186,38" fill="#E3F1E9"/>
+              `
+              : ''
+          }
+          <line x1="56" y1="36" x2="194" y2="136" stroke="#1E2430" stroke-width="2.4"/>
+          <line x1="64" y1="134" x2="186" y2="38" stroke="#1E2430" stroke-width="2.4"/>
+          <line x1="56" y1="36" x2="64" y2="134" stroke="#1E2430" stroke-width="2.4"/>
+          <line x1="194" y1="136" x2="186" y2="38" stroke="#1E2430" stroke-width="2.4"/>
+          ${
+            hi
+              ? `
+                <!-- 1 tick on AO and BO -->
+                <line x1="87" y1="66" x2="94" y2="56" stroke="#2D6A4F" stroke-width="2.2"/>
+                <line x1="156" y1="116" x2="163" y2="106" stroke="#2D6A4F" stroke-width="2.2"/>
+                <!-- 2 ticks on CO and DO -->
+                <line x1="88" y1="107" x2="96" y2="116" stroke="#2D6A4F" stroke-width="2"/>
+                <line x1="94" y1="103" x2="102" y2="112" stroke="#2D6A4F" stroke-width="2"/>
+                <line x1="149" y1="60" x2="157" y2="69" stroke="#2D6A4F" stroke-width="2"/>
+                <line x1="155" y1="56" x2="163" y2="65" stroke="#2D6A4F" stroke-width="2"/>
+                <!-- Vertical angle arcs -->
+                <path d="M 106 72 A 24 24 0 0 0 106 101" fill="none" stroke="#C84B31" stroke-width="2.2"/>
+                <path d="M 144 71 A 24 24 0 0 1 144 100" fill="none" stroke="#C84B31" stroke-width="2.2"/>
+                <circle cx="125" cy="86" r="3.2" fill="#C84B31"/>
+              `
+              : '<circle cx="125" cy="86" r="2.8" fill="#1E2430"/>'
+          }
+          <text x="44" y="31" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">A</text>
+          <text x="206" y="148" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">B</text>
+          <text x="52" y="152" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">C</text>
+          <text x="198" y="32" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">D</text>
+          <text x="125" y="65" text-anchor="middle" font-size="14" font-weight="700" fill="${hi ? '#C84B31' : '#1E2430'}">O</text>
+        </svg>
+      `;
+    }
+    if (diagramId === 'proof-bisector-bd-cd' || diagramId === 'proof-bisector-bd-cd-hi') {
+      const hi = diagramId === 'proof-bisector-bd-cd-hi';
+      return `
+        <svg viewBox="0 0 250 178" role="img" aria-label="AB=ACの三角形ABCで、角Aの二等分線と辺BCの交点をDとした図">
+          ${
+            hi
+              ? `
+                <polygon points="125,26 46,144 125,144" fill="#E3F1E9"/>
+                <polygon points="125,26 204,144 125,144" fill="#EDF6F1"/>
+              `
+              : ''
+          }
+          <polygon points="125,26 46,144 204,144" fill="none" stroke="#1E2430" stroke-width="2.4" stroke-linejoin="round"/>
+          <line x1="125" y1="26" x2="125" y2="144" stroke="${hi ? '#C84B31' : '#1E2430'}" stroke-width="${hi ? '2.8' : '2.2'}"/>
+          <!-- Equal angle arcs & dots at A -->
+          <path d="M 109 49 A 28 28 0 0 0 125 54" fill="none" stroke="#2D6A4F" stroke-width="1.8"/>
+          <path d="M 125 54 A 28 28 0 0 0 141 49" fill="none" stroke="#2D6A4F" stroke-width="1.8"/>
+          <circle cx="117" cy="60" r="2.2" fill="#2D6A4F"/>
+          <circle cx="133" cy="60" r="2.2" fill="#2D6A4F"/>
+          ${
+            hi
+              ? `
+                <!-- Equal side marks AB = AC -->
+                <line x1="80" y1="81" x2="91" y2="88" stroke="#2D6A4F" stroke-width="2.2"/>
+                <line x1="170" y1="81" x2="159" y2="88" stroke="#2D6A4F" stroke-width="2.2"/>
+              `
+              : ''
+          }
+          <text x="125" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">A</text>
+          <text x="34" y="154" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">B</text>
+          <text x="216" y="154" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">C</text>
+          <text x="125" y="166" text-anchor="middle" font-size="14" font-weight="700" fill="${hi ? '#C84B31' : '#1E2430'}">D</text>
+        </svg>
+      `;
+    }
+    if (diagramId === 'proof-kite-b-d' || diagramId === 'proof-kite-b-d-hi') {
+      const hi = diagramId === 'proof-kite-b-d-hi';
+      return `
+        <svg viewBox="0 0 250 184" role="img" aria-label="AB=AD、CB=CDの四角形ABCDに対角線ACを引いた図">
+          ${
+            hi
+              ? `
+                <polygon points="125,26 52,78 125,156" fill="#E3F1E9"/>
+                <polygon points="125,26 198,78 125,156" fill="#EDF6F1"/>
+              `
+              : ''
+          }
+          <polygon points="125,26 52,78 125,156 198,78" fill="none" stroke="#1E2430" stroke-width="2.4" stroke-linejoin="round"/>
+          <line x1="125" y1="26" x2="125" y2="156" stroke="${hi ? '#C84B31' : '#5B6472'}" stroke-width="${hi ? '2.8' : '1.9'}" ${hi ? '' : 'stroke-dasharray="5 4"'}/>
+          ${
+            hi
+              ? `
+                <!-- 1 tick on AB and AD -->
+                <line x1="84" y1="47" x2="92" y2="57" stroke="#2D6A4F" stroke-width="2.2"/>
+                <line x1="166" y1="47" x2="158" y2="57" stroke="#2D6A4F" stroke-width="2.2"/>
+                <!-- 2 ticks on CB and CD -->
+                <line x1="81" y1="119" x2="90" y2="110" stroke="#2D6A4F" stroke-width="2"/>
+                <line x1="86" y1="124" x2="95" y2="115" stroke="#2D6A4F" stroke-width="2"/>
+                <line x1="169" y1="119" x2="160" y2="110" stroke="#2D6A4F" stroke-width="2"/>
+                <line x1="164" y1="124" x2="155" y2="115" stroke="#2D6A4F" stroke-width="2"/>
+              `
+              : ''
+          }
+          <text x="125" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">A</text>
+          <text x="37" y="83" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">B</text>
+          <text x="125" y="175" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">C</text>
+          <text x="213" y="83" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">D</text>
+        </svg>
+      `;
+    }
     return '';
   }
 
