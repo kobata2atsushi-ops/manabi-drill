@@ -718,11 +718,28 @@
     }
   }
 
+  async function postToWebhook(url, payload) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const text = (await res.text()).trim();
+    if (text && text !== 'ok' && text.toLowerCase().includes('<html')) {
+      throw new Error('GAS側でエラーが発生しました');
+    }
+    return text;
+  }
+
   async function syncToWebhookIfConfigured(record) {
     const url = (state.settings.webhookUrl || '').trim();
     if (!url) return;
     const statusEl = $('result-sync-status');
     statusEl.textContent = 'スプレッドシートへ記録を送信中...';
+    statusEl.style.color = '';
     statusEl.hidden = false;
 
     const payload = {
@@ -737,15 +754,11 @@
     };
 
     try {
-      await fetch(url, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload),
-      });
-      statusEl.textContent = '✓ スプレッドシートへ送信しました';
+      await postToWebhook(url, payload);
+      statusEl.textContent = '✓ スプレッドシートへ記録しました';
     } catch {
-      statusEl.textContent = '※ スプレッドシート送信に失敗（スマホ内には保存済み）';
+      statusEl.style.color = 'var(--err)';
+      statusEl.textContent = '※ スプレッドシート送信に失敗（URL・公開設定を確認／スマホ内には保存済み）';
     }
   }
 
@@ -1143,6 +1156,7 @@
     $('btn-open-sheets-modal').addEventListener('click', () => {
       $('input-webhook-url').value = state.settings.webhookUrl || '';
       $('input-learner-name').value = state.settings.learnerName || '';
+      $('sheets-test-status').hidden = true;
       $('sheets-modal').hidden = false;
     });
     $('btn-close-sheets').addEventListener('click', () => {
@@ -1160,6 +1174,40 @@
         showToast('コピーに失敗しました');
       }
     });
+    $('btn-test-sheets').addEventListener('click', async () => {
+      const url = $('input-webhook-url').value.trim();
+      const statusEl = $('sheets-test-status');
+      if (!url) {
+        statusEl.style.color = 'var(--err)';
+        statusEl.textContent = '先に GAS ウェブアプリ URL を入力してください。';
+        statusEl.hidden = false;
+        return;
+      }
+      const btn = $('btn-test-sheets');
+      btn.disabled = true;
+      statusEl.style.color = 'var(--ink-secondary)';
+      statusEl.textContent = 'テスト送信中...';
+      statusEl.hidden = false;
+      try {
+        await postToWebhook(url, {
+          date: formatDateTime(new Date().toISOString()),
+          name: $('input-learner-name').value.trim(),
+          setTitle: '接続テスト',
+          mode: '動作確認',
+          correct: 1,
+          total: 1,
+          score: 100,
+          missed: 'なし',
+        });
+        statusEl.style.color = 'var(--ok)';
+        statusEl.textContent = '✓ 送信成功！スプレッドシートに「接続テスト」の1行が追加されました。';
+      } catch (err) {
+        statusEl.style.color = 'var(--err)';
+        statusEl.textContent = `× 送信失敗（${err.message || '通信エラー'}）。URL末尾が /exec か、GAS公開設定が「全員」か確認してください。`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
     $('btn-save-sheets').addEventListener('click', () => {
       state.settings.webhookUrl = $('input-webhook-url').value.trim();
       state.settings.learnerName = $('input-learner-name').value.trim();
@@ -1174,6 +1222,22 @@
     state.history = loadJSON(STORAGE_KEYS.history, []);
     state.progress = loadJSON(STORAGE_KEYS.progress, {});
     state.settings = loadJSON(STORAGE_KEYS.settings, { webhookUrl: '', learnerName: '' });
+
+    // Optional one-click setup via ?gas=<URL>&name=<NAME>
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const gasParam = params.get('gas');
+      const nameParam = params.get('name');
+      if (gasParam && gasParam.startsWith('https://script.google.com/')) {
+        state.settings.webhookUrl = gasParam.trim();
+        if (nameParam !== null) state.settings.learnerName = nameParam.trim();
+        saveJSON(STORAGE_KEYS.settings, state.settings);
+        history.replaceState(null, '', window.location.pathname);
+        showToast('スプレッドシート連携を自動設定しました');
+      }
+    } catch {
+      // Ignore malformed URL params
+    }
 
     bindEvents();
 
