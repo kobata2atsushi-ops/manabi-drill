@@ -11,14 +11,23 @@
     },
     {
       "id": "math",
-      "name": "中1数学",
+      "name": "数学",
       "subject": "数学",
       "accent": "#2D6A4F",
       "accentSoft": "#EDF6F1",
-      "description": "中1の全7単元から弱点を見つけて基礎を固める"
+      "description": "中1・中2の重要単元から弱点を見つけて基礎を固める"
     }
   ],
   "sets": [
+    {
+      "id": "math-g2-t2-diagnostic-14",
+      "categoryId": "math",
+      "title": "中2数学 弱点診断テスト（二学期まで）",
+      "subtitle": "全7単元の総復習（14問・単元別判定つき）",
+      "questionCount": 14,
+      "dataFile": "./data/sets/math-g2-t2-diagnostic-14.json",
+      "tags": ["数学", "中2二学期まで", "弱点診断"]
+    },
     {
       "id": "math-g1-diagnostic-14",
       "categoryId": "math",

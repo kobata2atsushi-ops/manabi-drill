@@ -157,6 +157,8 @@
     s = s.replace(/\[\[([^/\]]+)\/([^\]]+)\]\]/g, '<span class="math-frac"><span class="frac-num">$1</span><span class="frac-den">$2</span></span>');
     // Superscripts: ^2, ^3
     s = s.replace(/\^(\d+)/g, '<sup>$1</sup>');
+    // Multi-line equations/proofs
+    s = s.replace(/\n/g, '<br>');
     return s;
   }
 
@@ -164,7 +166,8 @@
     return String(raw ?? '')
       .replace(/\[\[([^/\]]+)\/([^\]]+)\]\]/g, '$1/$2')
       .replace(/\^2/g, '²')
-      .replace(/\^3/g, '³');
+      .replace(/\^3/g, '³')
+      .replace(/\n+/g, ' / ');
   }
 
   function renderDiagramSVG(diagramId) {
@@ -182,24 +185,124 @@
     if (diagramId === 'prism-tri-4-3-5') {
       return `
         <svg viewBox="0 0 240 185" role="img" aria-label="底面が底辺4cm、高さ3cmの直角三角形で、高さが5cmの三角柱">
-          <!-- Hidden back edges -->
           <line x1="78" y1="30" x2="78" y2="112" stroke="#8FA89B" stroke-width="1.8" stroke-dasharray="5 4"/>
           <line x1="42" y1="146" x2="78" y2="112" stroke="#8FA89B" stroke-width="1.8" stroke-dasharray="5 4"/>
           <line x1="172" y1="146" x2="78" y2="112" stroke="#8FA89B" stroke-width="1.8" stroke-dasharray="5 4"/>
-          <!-- Base fill -->
           <polygon points="42,146 172,146 78,112" fill="#E3F1E9" opacity="0.75"/>
-          <!-- Top triangle -->
           <polygon points="42,64 172,64 78,30" fill="#EDF6F1" stroke="#2D6A4F" stroke-width="2.4" stroke-linejoin="round"/>
-          <!-- Visible vertical & bottom edges -->
           <line x1="42" y1="64" x2="42" y2="146" stroke="#2D6A4F" stroke-width="2.4"/>
           <line x1="172" y1="64" x2="172" y2="146" stroke="#2D6A4F" stroke-width="2.4"/>
           <line x1="42" y1="146" x2="172" y2="146" stroke="#2D6A4F" stroke-width="2.4"/>
-          <!-- Right angle mark on top triangle near (78, 30) -> actually right angle at (42, 64) / (78, 30) -->
           <polyline points="54,64 62,56 50,56" fill="none" stroke="#2D6A4F" stroke-width="1.8"/>
-          <!-- Labels -->
           <text x="107" y="168" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">4 cm</text>
           <text x="48" y="42" text-anchor="end" font-size="14" font-weight="700" fill="#1E2430">3 cm</text>
           <text x="184" y="110" font-size="14" font-weight="700" fill="#1F513B">5 cm</text>
+        </svg>
+      `;
+    }
+    if (diagramId === 'linear-graph-1') {
+      return `
+        <svg viewBox="0 0 220 200" role="img" aria-label="点(0,2)と点(1,0)と点(2,-2)を通る一次関数のグラフ">
+          <!-- Grid -->
+          <g stroke="#E2DACB" stroke-width="1">
+            <line x1="52" y1="24" x2="52" y2="180"/><line x1="76" y1="24" x2="76" y2="180"/>
+            <line x1="124" y1="24" x2="124" y2="180"/><line x1="148" y1="24" x2="148" y2="180"/>
+            <line x1="172" y1="24" x2="172" y2="180"/>
+            <line x1="40" y1="36" x2="184" y2="36"/><line x1="40" y1="60" x2="184" y2="60"/>
+            <line x1="40" y1="84" x2="184" y2="84"/><line x1="40" y1="132" x2="184" y2="132"/>
+            <line x1="40" y1="156" x2="184" y2="156"/>
+          </g>
+          <!-- Axes -->
+          <line x1="36" y1="108" x2="192" y2="108" stroke="#5B6472" stroke-width="1.8"/>
+          <polygon points="196,108 188,104 188,112" fill="#5B6472"/>
+          <line x1="100" y1="184" x2="100" y2="20" stroke="#5B6472" stroke-width="1.8"/>
+          <polygon points="100,15 96,23 104,23" fill="#5B6472"/>
+          <!-- Line y = -2x + 2 -->
+          <line x1="84" y1="28" x2="158" y2="176" stroke="#C84B31" stroke-width="3" stroke-linecap="round"/>
+          <!-- Marked lattice points -->
+          <circle cx="100" cy="60" r="4.5" fill="#C84B31"/>
+          <circle cx="124" cy="108" r="4.5" fill="#C84B31"/>
+          <circle cx="148" cy="156" r="4.5" fill="#C84B31"/>
+          <!-- Labels -->
+          <text x="198" y="113" font-size="13" font-weight="700" font-style="italic" fill="#1E2430">x</text>
+          <text x="108" y="21" font-size="13" font-weight="700" font-style="italic" fill="#1E2430">y</text>
+          <text x="88" y="123" font-size="12" font-weight="700" fill="#5B6472">O</text>
+          <text x="124" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="#1E2430">1</text>
+          <text x="148" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="#5B6472">2</text>
+          <text x="92" y="64" text-anchor="end" font-size="12" font-weight="700" fill="#1E2430">2</text>
+          <text x="92" y="160" text-anchor="end" font-size="12" font-weight="700" fill="#5B6472">-2</text>
+        </svg>
+      `;
+    }
+    if (diagramId === 'parallel-bend-35-50') {
+      return `
+        <svg viewBox="0 0 240 165" role="img" aria-label="平行線lとmの間に折れ線があり、上の角35度、下の角50度、間の角x">
+          <!-- Parallel lines -->
+          <line x1="28" y1="34" x2="216" y2="34" stroke="#2D6A4F" stroke-width="2.4"/>
+          <line x1="28" y1="136" x2="216" y2="136" stroke="#2D6A4F" stroke-width="2.4"/>
+          <polyline points="196,29 204,34 196,39" fill="none" stroke="#2D6A4F" stroke-width="1.8"/>
+          <polyline points="196,131 204,136 196,141" fill="none" stroke="#2D6A4F" stroke-width="1.8"/>
+          <text x="16" y="39" font-size="15" font-weight="700" font-style="italic" fill="#1E2430">ℓ</text>
+          <text x="12" y="141" font-size="14" font-weight="700" font-style="italic" fill="#1E2430">m</text>
+          <!-- Bend segments -->
+          <polyline points="68,34 142,78 92,136" fill="none" stroke="#1E2430" stroke-width="2.6" stroke-linejoin="round"/>
+          <!-- Angle arcs -->
+          <path d="M 102 34 A 34 34 0 0 1 97 51" fill="none" stroke="#2D6A4F" stroke-width="1.8"/>
+          <text x="115" y="51" font-size="13" font-weight="700" fill="#1F513B">35°</text>
+          <path d="M 122 136 A 30 30 0 0 0 112 113" fill="none" stroke="#2D6A4F" stroke-width="1.8"/>
+          <text x="130" y="128" font-size="13" font-weight="700" fill="#1F513B">50°</text>
+          <path d="M 120 65 A 25 25 0 0 0 125 97" fill="none" stroke="#C84B31" stroke-width="2.2"/>
+          <text x="108" y="87" font-size="16" font-weight="700" font-style="italic" fill="#C84B31">x</text>
+        </svg>
+      `;
+    }
+    if (diagramId === 'congruence-sas') {
+      return `
+        <svg viewBox="-14 0 280 142" role="img" aria-label="2辺が5cmと7cm、その間の角が50度の合同な2つの三角形ABCとDEF">
+          <!-- Triangle ABC -->
+          <polygon points="48,24 22,112 114,112" fill="#EDF6F1" stroke="#2D6A4F" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M 42 112 A 20 20 0 0 0 28 93" fill="none" stroke="#C84B31" stroke-width="2"/>
+          <text x="45" y="102" font-size="11" font-weight="700" fill="#C84B31">50°</text>
+          <line x1="30" y1="64" x2="40" y2="68" stroke="#2D6A4F" stroke-width="2"/>
+          <line x1="65" y1="107" x2="65" y2="117" stroke="#2D6A4F" stroke-width="1.8"/>
+          <line x1="71" y1="107" x2="71" y2="117" stroke="#2D6A4F" stroke-width="1.8"/>
+          <text x="48" y="17" text-anchor="middle" font-size="12" font-weight="700" fill="#1E2430">A</text>
+          <text x="14" y="123" font-size="12" font-weight="700" fill="#1E2430">B</text>
+          <text x="116" y="123" font-size="12" font-weight="700" fill="#1E2430">C</text>
+          <text x="20" y="64" text-anchor="end" font-size="11" font-weight="700" fill="#1E2430">5cm</text>
+          <text x="68" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="#1E2430">7cm</text>
+          <!-- Triangle DEF -->
+          <polygon points="182,24 156,112 248,112" fill="#EDF6F1" stroke="#2D6A4F" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M 176 112 A 20 20 0 0 0 162 93" fill="none" stroke="#C84B31" stroke-width="2"/>
+          <text x="179" y="102" font-size="11" font-weight="700" fill="#C84B31">50°</text>
+          <line x1="164" y1="64" x2="174" y2="68" stroke="#2D6A4F" stroke-width="2"/>
+          <line x1="199" y1="107" x2="199" y2="117" stroke="#2D6A4F" stroke-width="1.8"/>
+          <line x1="205" y1="107" x2="205" y2="117" stroke="#2D6A4F" stroke-width="1.8"/>
+          <text x="182" y="17" text-anchor="middle" font-size="12" font-weight="700" fill="#1E2430">D</text>
+          <text x="148" y="123" font-size="12" font-weight="700" fill="#1E2430">E</text>
+          <text x="250" y="123" font-size="12" font-weight="700" fill="#1E2430">F</text>
+          <text x="154" y="64" text-anchor="end" font-size="11" font-weight="700" fill="#1E2430">5cm</text>
+          <text x="202" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="#1E2430">7cm</text>
+        </svg>
+      `;
+    }
+    if (diagramId === 'isosceles-40') {
+      return `
+        <svg viewBox="0 0 220 170" role="img" aria-label="AB=AC、頂角Aが40度の二等辺三角形ABCと底角x">
+          <polygon points="110,24 54,146 166,146" fill="#EDF6F1" stroke="#2D6A4F" stroke-width="2.4" stroke-linejoin="round"/>
+          <!-- Equal-side tick marks -->
+          <line x1="76" y1="82" x2="88" y2="88" stroke="#2D6A4F" stroke-width="2.2"/>
+          <line x1="144" y1="82" x2="132" y2="88" stroke="#2D6A4F" stroke-width="2.2"/>
+          <!-- Vertex angle 40 deg -->
+          <path d="M 99 48 A 26 26 0 0 0 121 48" fill="none" stroke="#2D6A4F" stroke-width="1.8"/>
+          <text x="110" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#1F513B">40°</text>
+          <!-- Base angle x -->
+          <path d="M 76 146 A 22 22 0 0 0 64 126" fill="none" stroke="#C84B31" stroke-width="2.2"/>
+          <text x="82" y="136" font-size="16" font-weight="700" font-style="italic" fill="#C84B31">x</text>
+          <!-- Vertices -->
+          <text x="110" y="16" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">A</text>
+          <text x="42" y="156" font-size="14" font-weight="700" fill="#1E2430">B</text>
+          <text x="172" y="156" font-size="14" font-weight="700" fill="#1E2430">C</text>
         </svg>
       `;
     }
@@ -276,15 +379,21 @@
   function buildDiagnosisAdviceHTML(unitSummary) {
     const weak = unitSummary.filter((u) => u.status === 'weak');
     const mid = unitSummary.filter((u) => u.status === 'mid');
+    const isGrade2 = unitSummary.some((u) => ['式の計算', '連立方程式', '三角形の合同と証明'].includes(u.unit));
+
     if (weak.length === 0 && mid.length === 0) {
-      return '<strong>全単元ばっちりです！</strong>中1の基礎がしっかり定着しています。この調子で中2の単元にも自信をもって進めます。';
+      return isGrade2
+        ? '<strong>全単元ばっちりです！</strong>中2・二学期までの重要単元がしっかり定着しています。三学期（四角形・確率）もこの調子で進めます！'
+        : '<strong>全単元ばっちりです！</strong>中1の基礎がしっかり定着しています。この調子で中2の単元にも自信をもって進めます。';
     }
     const targets = weak.length > 0 ? weak : mid;
     const priorityNames = targets.slice(0, 2).map((u) => `「${u.unit}」`).join('と');
-    const reason =
-      targets.some((u) => ['正負の数', '文字と式', '一次方程式'].includes(u.unit))
-        ? 'ここは中2の計算や連立方程式の土台になる単元なので、最優先で復習すると全体の点数がグッと伸びます。'
-        : 'まずは間違えた問題の解き方とポイントを見直してから、もう一度チャレンジしてみましょう。';
+    let reason = 'まずは間違えた問題の解き方とポイントを見直してから、もう一度チャレンジしてみましょう。';
+    if (!isGrade2 && targets.some((u) => ['正負の数', '文字と式', '一次方程式'].includes(u.unit))) {
+      reason = 'ここは中2の計算や連立方程式の土台になる単元なので、最優先で復習すると全体の点数がグッと伸びます。';
+    } else if (isGrade2 && targets.some((u) => ['式の計算', '連立方程式', '一次関数（式と変化の割合）'].includes(u.unit))) {
+      reason = '計算・連立方程式・一次関数は中3や高校入試でも配点が大きい土台単元なので、最優先で固めると効果絶大です。';
+    }
     return `<strong>おすすめの復習スタート：${escapeHTML(priorityNames)}</strong>${escapeHTML(reason)}`;
   }
 
@@ -346,13 +455,14 @@
     listEl.innerHTML = filteredSets
       .map((meta) => {
         const cat = categories.find((c) => c.id === meta.categoryId);
+        const catLabel = cat ? (cat.subject === cat.name ? cat.name : `${cat.subject}・${cat.name}`) : meta.categoryId;
         const stats = getSetStats(meta.id);
         const pct = stats.total ? Math.round((stats.mastered / stats.total) * 100) : 0;
         return `
           <article class="set-card">
             <div class="set-card-top">
               <span class="cat-badge" style="color:${escapeHTML(cat?.accent || '#C84B31')};background:${escapeHTML(cat?.accentSoft || '#FDF1EE')}">
-                ${escapeHTML(cat ? `${cat.subject}・${cat.name}` : meta.categoryId)}
+                ${escapeHTML(catLabel)}
               </span>
               ${
                 stats.bestScore !== null
