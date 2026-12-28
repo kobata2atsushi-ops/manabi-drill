@@ -159,6 +159,8 @@
     s = s.replace(/\^(\d+)/g, '<sup>$1</sup>');
     // Multi-line equations/proofs
     s = s.replace(/\n/g, '<br>');
+    // Proof blank highlight: 【 ？ 】
+    s = s.replace(/【\s*？\s*】/g, '<span class="proof-blank">？</span>');
     return s;
   }
 
@@ -306,6 +308,47 @@
         </svg>
       `;
     }
+    if (diagramId === 'proof-trapezoid-do-co' || diagramId === 'proof-trapezoid-do-co-hi') {
+      const hi = diagramId === 'proof-trapezoid-do-co-hi';
+      return `
+        <svg viewBox="0 0 250 175" role="img" aria-label="ADとBCが平行な台形ABCDで、BCの延長上にAD=ECとなる点Eをとり、AEとDCの交点をOとした図">
+          ${
+            hi
+              ? `
+                <polygon points="74,34 143,87 136,34" fill="#E3F1E9"/>
+                <polygon points="212,140 143,87 150,140" fill="#E3F1E9"/>
+              `
+              : ''
+          }
+          <!-- Trapezoid ABCD + extension CE + diagonal AE -->
+          <line x1="74" y1="34" x2="136" y2="34" stroke="#1E2430" stroke-width="2.4"/>
+          <line x1="74" y1="34" x2="40" y2="140" stroke="#1E2430" stroke-width="2.4"/>
+          <line x1="40" y1="140" x2="212" y2="140" stroke="#1E2430" stroke-width="2.4"/>
+          <line x1="136" y1="34" x2="150" y2="140" stroke="#1E2430" stroke-width="2.4"/>
+          <line x1="74" y1="34" x2="212" y2="140" stroke="#1E2430" stroke-width="2.4"/>
+          <!-- Parallel marks on AD and BC -->
+          <polyline points="98,29 105,34 98,39" fill="none" stroke="#2D6A4F" stroke-width="1.8"/>
+          <polyline points="92,135 99,140 92,145" fill="none" stroke="#2D6A4F" stroke-width="1.8"/>
+          ${
+            hi
+              ? `
+                <!-- Equal side marks AD = EC -->
+                <line x1="114" y1="28" x2="114" y2="40" stroke="#C84B31" stroke-width="2.2"/>
+                <line x1="181" y1="134" x2="181" y2="146" stroke="#C84B31" stroke-width="2.2"/>
+                <circle cx="143" cy="87" r="3.2" fill="#C84B31"/>
+              `
+              : '<circle cx="143" cy="87" r="2.8" fill="#1E2430"/>'
+          }
+          <!-- Vertex labels -->
+          <text x="74" y="23" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">A</text>
+          <text x="136" y="23" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">D</text>
+          <text x="40" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">B</text>
+          <text x="150" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">C</text>
+          <text x="212" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">E</text>
+          <text x="156" y="88" font-size="14" font-weight="700" fill="${hi ? '#C84B31' : '#1E2430'}">O</text>
+        </svg>
+      `;
+    }
     return '';
   }
 
@@ -379,9 +422,13 @@
   function buildDiagnosisAdviceHTML(unitSummary) {
     const weak = unitSummary.filter((u) => u.status === 'weak');
     const mid = unitSummary.filter((u) => u.status === 'mid');
+    const isProof = unitSummary.some((u) => u.unit.startsWith('①'));
     const isGrade2 = unitSummary.some((u) => ['式の計算', '連立方程式', '三角形の合同と証明'].includes(u.unit));
 
     if (weak.length === 0 && mid.length === 0) {
+      if (isProof) {
+        return '<strong>証明の5ステップ完璧です！</strong>この流れが頭に入っていれば、ノートに白紙から書くときも迷わず書けます。もう一度ノートに書き出してみよう！';
+      }
       return isGrade2
         ? '<strong>全単元ばっちりです！</strong>中2・二学期までの重要単元がしっかり定着しています。三学期（四角形・確率）もこの調子で進めます！'
         : '<strong>全単元ばっちりです！</strong>中1の基礎がしっかり定着しています。この調子で中2の単元にも自信をもって進めます。';
@@ -389,7 +436,9 @@
     const targets = weak.length > 0 ? weak : mid;
     const priorityNames = targets.slice(0, 2).map((u) => `「${u.unit}」`).join('と');
     let reason = 'まずは間違えた問題の解き方とポイントを見直してから、もう一度チャレンジしてみましょう。';
-    if (!isGrade2 && targets.some((u) => ['正負の数', '文字と式', '一次方程式'].includes(u.unit))) {
+    if (isProof) {
+      reason = 'つまずいたステップのポイントを見直して、もう一度5ステップ通しで組み立ててみよう！';
+    } else if (!isGrade2 && targets.some((u) => ['正負の数', '文字と式', '一次方程式'].includes(u.unit))) {
       reason = 'ここは中2の計算や連立方程式の土台になる単元なので、最優先で復習すると全体の点数がグッと伸びます。';
     } else if (isGrade2 && targets.some((u) => ['式の計算', '連立方程式', '一次関数（式と変化の割合）'].includes(u.unit))) {
       reason = '計算・連立方程式・一次関数は中3や高校入試でも配点が大きい土台単元なので、最優先で固めると効果絶大です。';
@@ -679,9 +728,7 @@
       ? `${q.unit || '数学'}${q.level ? `・${q.level}` : ''}`
       : `プリント No.${q.number}`;
     $('quiz-mode-pill').textContent = qz.mode === 'input' ? '入力テスト' : '4択クイズ';
-    $('quiz-instruction').textContent = isMath
-      ? '紙やノートに計算して、正しい答えを選ぼう'
-      : qz.instruction;
+    $('quiz-instruction').textContent = qz.instruction || (isMath ? '紙やノートに計算して、正しい答えを選ぼう' : '色つきの部分の読み方を答えよう');
 
     const sentenceEl = $('quiz-sentence');
     sentenceEl.classList.toggle('is-math', isMath);
@@ -689,9 +736,12 @@
 
     const formulaEl = $('quiz-formula');
     if (isMath && q.formula) {
+      const isProofBox = q.formula.includes('【 ？ 】') || q.formula.includes('〔証明〕');
+      formulaEl.classList.toggle('is-proof', isProofBox);
       formulaEl.innerHTML = renderMathHTML(q.formula);
       formulaEl.hidden = false;
     } else {
+      formulaEl.classList.remove('is-proof');
       formulaEl.hidden = true;
     }
 
