@@ -20,40 +20,44 @@
   ],
   "sets": [
     {
-      "id": "math-g2-proof-trapezoid",
+      "id": "math-g2-lecture-trapezoid",
       "categoryId": "math",
-      "title": "証明の進め方 穴埋め特訓①",
-      "subtitle": "台形と平行線の錯角（DO = CO を証明・全5ステップ）",
-      "questionCount": 5,
-      "dataFile": "./data/sets/math-g2-proof-trapezoid.json",
-      "tags": ["数学", "中2", "証明", "合同"]
+      "title": "証明の考え方レクチャー①",
+      "subtitle": "台形と平行線の錯角（DO = CO を図解6ステップ）",
+      "type": "lecture",
+      "questionCount": 6,
+      "dataFile": "./data/sets/math-g2-lecture-trapezoid.json",
+      "tags": ["数学", "中2", "図解レクチャー", "錯角"]
     },
     {
-      "id": "math-g2-proof-vertical",
+      "id": "math-g2-lecture-vertical",
       "categoryId": "math",
-      "title": "証明の進め方 穴埋め特訓②",
-      "subtitle": "中点と対頂角（AC = BD を証明・全5ステップ）",
-      "questionCount": 5,
-      "dataFile": "./data/sets/math-g2-proof-vertical.json",
-      "tags": ["数学", "中2", "証明", "対頂角"]
+      "title": "証明の考え方レクチャー②",
+      "subtitle": "中点と対頂角（AC = BD を図解6ステップ）",
+      "type": "lecture",
+      "questionCount": 6,
+      "dataFile": "./data/sets/math-g2-lecture-vertical.json",
+      "tags": ["数学", "中2", "図解レクチャー", "対頂角"]
     },
     {
-      "id": "math-g2-proof-bisector",
+      "id": "math-g2-lecture-bisector",
       "categoryId": "math",
-      "title": "証明の進め方 穴埋め特訓③",
-      "subtitle": "角の二等分線と共通な辺（BD = CD を証明・全5ステップ）",
-      "questionCount": 5,
-      "dataFile": "./data/sets/math-g2-proof-bisector.json",
-      "tags": ["数学", "中2", "証明", "共通な辺"]
+      "title": "証明の考え方レクチャー③",
+      "subtitle": "角の二等分線と共通な辺（BD = CD を図解6ステップ）",
+      "type": "lecture",
+      "questionCount": 6,
+      "dataFile": "./data/sets/math-g2-lecture-bisector.json",
+      "tags": ["数学", "中2", "図解レクチャー", "共通な辺"]
     },
     {
-      "id": "math-g2-proof-sss-kite",
+      "id": "math-g2-lecture-sss-kite",
       "categoryId": "math",
-      "title": "証明の進め方 穴埋め特訓④",
-      "subtitle": "3組の辺と共通な辺（∠B = ∠D を証明・全5ステップ）",
-      "questionCount": 5,
-      "dataFile": "./data/sets/math-g2-proof-sss-kite.json",
-      "tags": ["数学", "中2", "証明", "3組の辺"]
+      "title": "証明の考え方レクチャー④",
+      "subtitle": "3組の辺と補助線（∠B = ∠D を図解6ステップ）",
+      "type": "lecture",
+      "questionCount": 6,
+      "dataFile": "./data/sets/math-g2-lecture-sss-kite.json",
+      "tags": ["数学", "中2", "図解レクチャー", "3組の辺"]
     },
     {
       "id": "math-g2-t2-diagnostic-14",

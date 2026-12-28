@@ -287,6 +287,63 @@
           <div id="result-review-list" class="review-list"></div>
         </div>
       </section>
+
+      <!-- VISUAL LECTURE VIEW -->
+      <section id="view-lecture" class="view view-lecture" aria-label="図解レクチャー" hidden>
+        <div class="quiz-topbar">
+          <button id="btn-lecture-exit" type="button" class="icon-btn" aria-label="レクチャーを終了する">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+          <div class="quiz-progress-wrap">
+            <div class="quiz-progress-meta">
+              <span id="lecture-title-label" class="quiz-set-label"></span>
+              <span id="lecture-counter" class="quiz-counter">1 / 6</span>
+            </div>
+            <div class="progress-track">
+              <div id="lecture-progress-bar" class="progress-fill is-lecture" style="width: 16%"></div>
+            </div>
+          </div>
+          <span class="lecture-pill">図解</span>
+        </div>
+
+        <details id="lecture-problem-details" class="lecture-problem-box" open>
+          <summary>問題文</summary>
+          <p id="lecture-problem-text" class="lecture-problem-text"></p>
+        </details>
+
+        <div class="lecture-stage-card">
+          <div id="lecture-diagram" class="lecture-diagram"></div>
+          <div id="lecture-evidence" class="lecture-evidence" hidden></div>
+        </div>
+
+        <article class="lecture-body-card">
+          <span id="lecture-step-badge" class="pill-badge">ステップ 1 / 6</span>
+          <h2 id="lecture-step-title" class="lecture-step-title"></h2>
+          <p id="lecture-step-lead" class="lecture-step-lead"></p>
+
+          <ul id="lecture-bullets" class="lecture-bullets" hidden></ul>
+
+          <div id="lecture-think-wrap" class="lecture-think-wrap" hidden>
+            <button id="btn-lecture-think" type="button" class="lecture-think-btn">
+              <span id="lecture-think-prompt" class="lecture-think-prompt"></span>
+              <span id="lecture-think-cta" class="lecture-think-cta">タップして考え方を見る</span>
+            </button>
+            <div id="lecture-think-answer" class="lecture-think-answer" hidden></div>
+          </div>
+
+          <div id="lecture-proof-wrap" class="lecture-proof-wrap" hidden>
+            <div id="lecture-condition-badge" class="lecture-condition-badge"></div>
+            <div id="lecture-proof-lines" class="lecture-proof-lines"></div>
+          </div>
+
+          <p id="lecture-tip" class="lecture-tip" hidden></p>
+        </article>
+
+        <div class="lecture-footer">
+          <button id="btn-lecture-prev" type="button" class="btn btn-secondary">← 戻る</button>
+          <button id="btn-lecture-next" type="button" class="btn btn-primary">次へ →</button>
+        </div>
+      </section>
     </main>
 
     <!-- Bottom Tab Navigation -->

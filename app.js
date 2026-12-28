@@ -24,6 +24,7 @@
       order: 'random',   // 'random' | 'sequential'
     },
     quiz: null,
+    lecture: null,
     lastResult: null,
     selectedHistoryRecord: null,
     history: [],
@@ -115,7 +116,10 @@
 
   function getSetStats(setId) {
     const setData = state.setsById[setId];
-    if (!setData) return { total: 0, mastered: 0, weak: 0, bestScore: null };
+    if (!setData || setData.type === 'lecture') {
+      const completedCount = state.history.filter((h) => h.setId === setId).length;
+      return { total: setData?.steps?.length || 0, mastered: 0, weak: 0, bestScore: null, completedCount };
+    }
     let mastered = 0;
     let weak = 0;
     for (const q of setData.questions) {
@@ -125,14 +129,14 @@
     }
     const setHistory = state.history.filter((h) => h.setId === setId);
     const bestScore = setHistory.length ? Math.max(...setHistory.map((h) => h.score)) : null;
-    return { total: setData.questions.length, mastered, weak, bestScore };
+    return { total: setData.questions.length, mastered, weak, bestScore, completedCount: setHistory.length };
   }
 
   function getAllQuestions() {
     const all = [];
     for (const meta of state.manifest.sets) {
       const setData = state.setsById[meta.id];
-      if (!setData) continue;
+      if (!setData || setData.type === 'lecture' || !Array.isArray(setData.questions)) continue;
       for (const q of setData.questions) {
         all.push({ ...q, setId: meta.id, setTitle: setData.title });
       }
@@ -308,156 +312,232 @@
         </svg>
       `;
     }
-    if (diagramId === 'proof-trapezoid-do-co' || diagramId === 'proof-trapezoid-do-co-hi') {
-      const hi = diagramId === 'proof-trapezoid-do-co-hi';
+    return '';
+  }
+
+  function renderLectureDiagramSVG(family, step) {
+    if (family === 'lecture-trapezoid') {
+      const showGoal = step === 2;
+      const showTriangles = step >= 3;
+      const showPremise = step >= 4;
+      const showAngles = step >= 5;
       return `
-        <svg viewBox="0 0 250 175" role="img" aria-label="ADとBCが平行な台形ABCDで、BCの延長上にAD=ECとなる点Eをとり、AEとDCの交点をOとした図">
+        <svg viewBox="0 0 254 176" role="img" aria-label="台形ABCDと点E・交点Oの証明図解ステップ${step}">
           ${
-            hi
+            showTriangles
               ? `
-                <polygon points="74,34 143,87 136,34" fill="#E3F1E9"/>
-                <polygon points="212,140 143,87 150,140" fill="#E3F1E9"/>
+                <polygon points="74,34 143,87 136,34" fill="#DDF0E4"/>
+                <polygon points="212,140 143,87 150,140" fill="#FDF0DC"/>
               `
               : ''
           }
-          <!-- Trapezoid ABCD + extension CE + diagonal AE -->
-          <line x1="74" y1="34" x2="136" y2="34" stroke="#1E2430" stroke-width="2.4"/>
-          <line x1="74" y1="34" x2="40" y2="140" stroke="#1E2430" stroke-width="2.4"/>
-          <line x1="40" y1="140" x2="212" y2="140" stroke="#1E2430" stroke-width="2.4"/>
-          <line x1="136" y1="34" x2="150" y2="140" stroke="#1E2430" stroke-width="2.4"/>
-          <line x1="74" y1="34" x2="212" y2="140" stroke="#1E2430" stroke-width="2.4"/>
-          <!-- Parallel marks on AD and BC -->
-          <polyline points="98,29 105,34 98,39" fill="none" stroke="#2D6A4F" stroke-width="1.8"/>
-          <polyline points="92,135 99,140 92,145" fill="none" stroke="#2D6A4F" stroke-width="1.8"/>
+          <!-- Base geometry -->
+          <line x1="74" y1="34" x2="136" y2="34" stroke="${showPremise ? '#2D6A4F' : '#1E2430'}" stroke-width="${showPremise ? '3.4' : '2.2'}"/>
+          <line x1="74" y1="34" x2="40" y2="140" stroke="#9AA3B0" stroke-width="${showTriangles ? '1.8' : '2.2'}"/>
+          <line x1="40" y1="140" x2="150" y2="140" stroke="${showTriangles ? '#9AA3B0' : '#1E2430'}" stroke-width="${showTriangles ? '1.8' : '2.2'}"/>
+          <line x1="150" y1="140" x2="212" y2="140" stroke="${showPremise ? '#2D6A4F' : '#1E2430'}" stroke-width="${showPremise ? '3.4' : '2.2'}"/>
+          <line x1="136" y1="34" x2="150" y2="140" stroke="#1E2430" stroke-width="2.2"/>
+          <line x1="74" y1="34" x2="212" y2="140" stroke="#1E2430" stroke-width="2.2"/>
+          <!-- Parallel arrows on AD // BC -->
+          <polyline points="96,29 103,34 96,39" fill="none" stroke="#2D6A4F" stroke-width="1.8"/>
+          <polyline points="90,135 97,140 90,145" fill="none" stroke="#2D6A4F" stroke-width="1.8"/>
           ${
-            hi
+            showGoal
               ? `
-                <!-- Equal side marks AD = EC -->
-                <line x1="114" y1="28" x2="114" y2="40" stroke="#C84B31" stroke-width="2.2"/>
-                <line x1="181" y1="134" x2="181" y2="146" stroke="#C84B31" stroke-width="2.2"/>
-                <circle cx="143" cy="87" r="3.2" fill="#C84B31"/>
+                <!-- Highlight Goal: DO = CO -->
+                <line x1="136" y1="34" x2="143" y2="87" stroke="#C84B31" stroke-width="4.2" stroke-linecap="round"/>
+                <line x1="143" y1="87" x2="150" y2="140" stroke="#C84B31" stroke-width="4.2" stroke-linecap="round"/>
+                <text x="122" y="64" font-size="13" font-weight="700" fill="#C84B31">?</text>
+                <text x="128" y="120" font-size="13" font-weight="700" fill="#C84B31">?</text>
               `
-              : '<circle cx="143" cy="87" r="2.8" fill="#1E2430"/>'
+              : ''
           }
-          <!-- Vertex labels -->
+          ${
+            showPremise
+              ? `
+                <!-- Premise ticks: AD = EC -->
+                <line x1="115" y1="27" x2="115" y2="41" stroke="#2D6A4F" stroke-width="2.5"/>
+                <line x1="182" y1="133" x2="182" y2="147" stroke="#2D6A4F" stroke-width="2.5"/>
+              `
+              : ''
+          }
+          ${
+            showAngles
+              ? `
+                <!-- Red Z-line & angle arcs: ∠OAD = ∠OEC -->
+                <polyline points="136,34 74,34 212,140 150,140" fill="none" stroke="#C84B31" stroke-width="2.4" stroke-dasharray="5 3" opacity="0.72"/>
+                <path d="M 98 34 A 24 24 0 0 1 93 49" fill="none" stroke="#C84B31" stroke-width="2.6"/>
+                <path d="M 188 140 A 24 24 0 0 1 193 125" fill="none" stroke="#C84B31" stroke-width="2.6"/>
+                <!-- Blue angle arcs: ∠ODA = ∠OCE -->
+                <path d="M 116 34 A 20 20 0 0 0 139 54" fill="none" stroke="#2B5B84" stroke-width="2.6"/>
+                <path d="M 170 140 A 20 20 0 0 0 147 120" fill="none" stroke="#2B5B84" stroke-width="2.6"/>
+              `
+              : ''
+          }
+          <circle cx="143" cy="87" r="3.2" fill="${showGoal || showAngles ? '#C84B31' : '#1E2430'}"/>
           <text x="74" y="23" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">A</text>
           <text x="136" y="23" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">D</text>
           <text x="40" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">B</text>
           <text x="150" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">C</text>
           <text x="212" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">E</text>
-          <text x="156" y="88" font-size="14" font-weight="700" fill="${hi ? '#C84B31' : '#1E2430'}">O</text>
+          <text x="157" y="88" font-size="14" font-weight="700" fill="#1E2430">O</text>
         </svg>
       `;
     }
-    if (diagramId === 'proof-bowtie-ac-bd' || diagramId === 'proof-bowtie-ac-bd-hi') {
-      const hi = diagramId === 'proof-bowtie-ac-bd-hi';
+    if (family === 'lecture-bowtie') {
+      const showGoal = step === 2;
+      const showTriangles = step >= 3;
+      const showPremise = step >= 4;
+      const showAngles = step >= 5;
       return `
-        <svg viewBox="0 0 250 176" role="img" aria-label="線分ABとCDが点Oで交わり、AO=BO、CO=DOとなる2つの三角形AOCとBODの図">
+        <svg viewBox="0 0 250 176" role="img" aria-label="交わる2直線と対頂角の証明図解ステップ${step}">
           ${
-            hi
+            showTriangles
               ? `
-                <polygon points="56,36 125,86 64,134" fill="#E3F1E9"/>
-                <polygon points="194,136 125,86 186,38" fill="#E3F1E9"/>
+                <polygon points="56,36 125,86 64,134" fill="#DDF0E4"/>
+                <polygon points="194,136 125,86 186,38" fill="#FDF0DC"/>
               `
               : ''
           }
-          <line x1="56" y1="36" x2="194" y2="136" stroke="#1E2430" stroke-width="2.4"/>
-          <line x1="64" y1="134" x2="186" y2="38" stroke="#1E2430" stroke-width="2.4"/>
-          <line x1="56" y1="36" x2="64" y2="134" stroke="#1E2430" stroke-width="2.4"/>
-          <line x1="194" y1="136" x2="186" y2="38" stroke="#1E2430" stroke-width="2.4"/>
+          <line x1="56" y1="36" x2="194" y2="136" stroke="${showPremise ? '#2D6A4F' : '#1E2430'}" stroke-width="${showPremise ? '3' : '2.2'}"/>
+          <line x1="64" y1="134" x2="186" y2="38" stroke="${showPremise ? '#2B5B84' : '#1E2430'}" stroke-width="${showPremise ? '3' : '2.2'}"/>
+          <line x1="56" y1="36" x2="64" y2="134" stroke="${showGoal ? '#C84B31' : '#1E2430'}" stroke-width="${showGoal ? '4.2' : '2.2'}" stroke-linecap="round"/>
+          <line x1="194" y1="136" x2="186" y2="38" stroke="${showGoal ? '#C84B31' : '#1E2430'}" stroke-width="${showGoal ? '4.2' : '2.2'}" stroke-linecap="round"/>
           ${
-            hi
+            showGoal
               ? `
-                <!-- 1 tick on AO and BO -->
-                <line x1="87" y1="66" x2="94" y2="56" stroke="#2D6A4F" stroke-width="2.2"/>
-                <line x1="156" y1="116" x2="163" y2="106" stroke="#2D6A4F" stroke-width="2.2"/>
-                <!-- 2 ticks on CO and DO -->
-                <line x1="88" y1="107" x2="96" y2="116" stroke="#2D6A4F" stroke-width="2"/>
-                <line x1="94" y1="103" x2="102" y2="112" stroke="#2D6A4F" stroke-width="2"/>
-                <line x1="149" y1="60" x2="157" y2="69" stroke="#2D6A4F" stroke-width="2"/>
-                <line x1="155" y1="56" x2="163" y2="65" stroke="#2D6A4F" stroke-width="2"/>
-                <!-- Vertical angle arcs -->
-                <path d="M 106 72 A 24 24 0 0 0 106 101" fill="none" stroke="#C84B31" stroke-width="2.2"/>
-                <path d="M 144 71 A 24 24 0 0 1 144 100" fill="none" stroke="#C84B31" stroke-width="2.2"/>
-                <circle cx="125" cy="86" r="3.2" fill="#C84B31"/>
+                <text x="45" y="90" font-size="13" font-weight="700" fill="#C84B31">?</text>
+                <text x="202" y="90" font-size="13" font-weight="700" fill="#C84B31">?</text>
               `
-              : '<circle cx="125" cy="86" r="2.8" fill="#1E2430"/>'
+              : ''
           }
+          ${
+            showPremise
+              ? `
+                <line x1="87" y1="66" x2="94" y2="56" stroke="#2D6A4F" stroke-width="2.5"/>
+                <line x1="156" y1="116" x2="163" y2="106" stroke="#2D6A4F" stroke-width="2.5"/>
+                <line x1="88" y1="107" x2="96" y2="116" stroke="#2B5B84" stroke-width="2.3"/>
+                <line x1="94" y1="103" x2="102" y2="112" stroke="#2B5B84" stroke-width="2.3"/>
+                <line x1="149" y1="60" x2="157" y2="69" stroke="#2B5B84" stroke-width="2.3"/>
+                <line x1="155" y1="56" x2="163" y2="65" stroke="#2B5B84" stroke-width="2.3"/>
+              `
+              : ''
+          }
+          ${
+            showAngles
+              ? `
+                <path d="M 105 71 A 25 25 0 0 0 105 101" fill="none" stroke="#C84B31" stroke-width="2.8"/>
+                <path d="M 145 71 A 25 25 0 0 1 145 101" fill="none" stroke="#C84B31" stroke-width="2.8"/>
+              `
+              : ''
+          }
+          <circle cx="125" cy="86" r="3.2" fill="${showAngles ? '#C84B31' : '#1E2430'}"/>
           <text x="44" y="31" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">A</text>
           <text x="206" y="148" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">B</text>
           <text x="52" y="152" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">C</text>
           <text x="198" y="32" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">D</text>
-          <text x="125" y="65" text-anchor="middle" font-size="14" font-weight="700" fill="${hi ? '#C84B31' : '#1E2430'}">O</text>
+          <text x="125" y="65" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">O</text>
         </svg>
       `;
     }
-    if (diagramId === 'proof-bisector-bd-cd' || diagramId === 'proof-bisector-bd-cd-hi') {
-      const hi = diagramId === 'proof-bisector-bd-cd-hi';
+    if (family === 'lecture-bisector') {
+      const showGoal = step === 2;
+      const showTriangles = step >= 3;
+      const showPremise = step >= 4;
+      const showShared = step >= 5;
       return `
-        <svg viewBox="0 0 250 178" role="img" aria-label="AB=ACの三角形ABCで、角Aの二等分線と辺BCの交点をDとした図">
+        <svg viewBox="0 0 250 178" role="img" aria-label="角の二等分線と共通な辺の証明図解ステップ${step}">
           ${
-            hi
+            showTriangles
               ? `
-                <polygon points="125,26 46,144 125,144" fill="#E3F1E9"/>
-                <polygon points="125,26 204,144 125,144" fill="#EDF6F1"/>
+                <polygon points="125,26 46,144 125,144" fill="#DDF0E4"/>
+                <polygon points="125,26 204,144 125,144" fill="#FDF0DC"/>
               `
               : ''
           }
-          <polygon points="125,26 46,144 204,144" fill="none" stroke="#1E2430" stroke-width="2.4" stroke-linejoin="round"/>
-          <line x1="125" y1="26" x2="125" y2="144" stroke="${hi ? '#C84B31' : '#1E2430'}" stroke-width="${hi ? '2.8' : '2.2'}"/>
-          <!-- Equal angle arcs & dots at A -->
-          <path d="M 109 49 A 28 28 0 0 0 125 54" fill="none" stroke="#2D6A4F" stroke-width="1.8"/>
-          <path d="M 125 54 A 28 28 0 0 0 141 49" fill="none" stroke="#2D6A4F" stroke-width="1.8"/>
-          <circle cx="117" cy="60" r="2.2" fill="#2D6A4F"/>
-          <circle cx="133" cy="60" r="2.2" fill="#2D6A4F"/>
+          <line x1="125" y1="26" x2="46" y2="144" stroke="${showPremise ? '#2D6A4F' : '#1E2430'}" stroke-width="${showPremise ? '3.2' : '2.2'}"/>
+          <line x1="125" y1="26" x2="204" y2="144" stroke="${showPremise ? '#2D6A4F' : '#1E2430'}" stroke-width="${showPremise ? '3.2' : '2.2'}"/>
+          <line x1="46" y1="144" x2="125" y2="144" stroke="${showGoal ? '#C84B31' : '#1E2430'}" stroke-width="${showGoal ? '4.2' : '2.2'}" stroke-linecap="round"/>
+          <line x1="125" y1="144" x2="204" y2="144" stroke="${showGoal ? '#C84B31' : '#1E2430'}" stroke-width="${showGoal ? '4.2' : '2.2'}" stroke-linecap="round"/>
+          <line x1="125" y1="26" x2="125" y2="144" stroke="${showShared ? '#C84B31' : '#1E2430'}" stroke-width="${showShared ? '4.2' : '2.2'}" stroke-linecap="round"/>
+          <!-- Angle bisector arcs -->
+          <path d="M 109 49 A 28 28 0 0 0 125 54" fill="none" stroke="${showPremise ? '#2B5B84' : '#5B6472'}" stroke-width="${showPremise ? '2.6' : '1.8'}"/>
+          <path d="M 125 54 A 28 28 0 0 0 141 49" fill="none" stroke="${showPremise ? '#2B5B84' : '#5B6472'}" stroke-width="${showPremise ? '2.6' : '1.8'}"/>
+          <circle cx="117" cy="61" r="${showPremise ? '2.8' : '2'}" fill="${showPremise ? '#2B5B84' : '#5B6472'}"/>
+          <circle cx="133" cy="61" r="${showPremise ? '2.8' : '2'}" fill="${showPremise ? '#2B5B84' : '#5B6472'}"/>
           ${
-            hi
+            showGoal
               ? `
-                <!-- Equal side marks AB = AC -->
-                <line x1="80" y1="81" x2="91" y2="88" stroke="#2D6A4F" stroke-width="2.2"/>
-                <line x1="170" y1="81" x2="159" y2="88" stroke="#2D6A4F" stroke-width="2.2"/>
+                <text x="85" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#C84B31">?</text>
+                <text x="165" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#C84B31">?</text>
+              `
+              : ''
+          }
+          ${
+            showPremise
+              ? `
+                <line x1="80" y1="81" x2="91" y2="88" stroke="#2D6A4F" stroke-width="2.5"/>
+                <line x1="170" y1="81" x2="159" y2="88" stroke="#2D6A4F" stroke-width="2.5"/>
               `
               : ''
           }
           <text x="125" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">A</text>
           <text x="34" y="154" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">B</text>
           <text x="216" y="154" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">C</text>
-          <text x="125" y="166" text-anchor="middle" font-size="14" font-weight="700" fill="${hi ? '#C84B31' : '#1E2430'}">D</text>
+          <text x="125" y="166" text-anchor="middle" font-size="14" font-weight="700" fill="${showShared ? '#C84B31' : '#1E2430'}">D</text>
         </svg>
       `;
     }
-    if (diagramId === 'proof-kite-b-d' || diagramId === 'proof-kite-b-d-hi') {
-      const hi = diagramId === 'proof-kite-b-d-hi';
+    if (family === 'lecture-kite') {
+      const showGoal = step === 2;
+      const showTriangles = step >= 3;
+      const showPremise = step >= 4;
+      const showShared = step >= 5;
       return `
-        <svg viewBox="0 0 250 184" role="img" aria-label="AB=AD、CB=CDの四角形ABCDに対角線ACを引いた図">
+        <svg viewBox="0 0 250 184" role="img" aria-label="四角形ABCDに対角線ACを引く3組の辺の証明図解ステップ${step}">
           ${
-            hi
+            showTriangles
               ? `
-                <polygon points="125,26 52,78 125,156" fill="#E3F1E9"/>
-                <polygon points="125,26 198,78 125,156" fill="#EDF6F1"/>
+                <polygon points="125,26 52,78 125,156" fill="#DDF0E4"/>
+                <polygon points="125,26 198,78 125,156" fill="#FDF0DC"/>
               `
               : ''
           }
-          <polygon points="125,26 52,78 125,156 198,78" fill="none" stroke="#1E2430" stroke-width="2.4" stroke-linejoin="round"/>
-          <line x1="125" y1="26" x2="125" y2="156" stroke="${hi ? '#C84B31' : '#5B6472'}" stroke-width="${hi ? '2.8' : '1.9'}" ${hi ? '' : 'stroke-dasharray="5 4"'}/>
+          <line x1="125" y1="26" x2="52" y2="78" stroke="${showPremise ? '#2D6A4F' : '#1E2430'}" stroke-width="${showPremise ? '3.2' : '2.2'}"/>
+          <line x1="125" y1="26" x2="198" y2="78" stroke="${showPremise ? '#2D6A4F' : '#1E2430'}" stroke-width="${showPremise ? '3.2' : '2.2'}"/>
+          <line x1="52" y1="78" x2="125" y2="156" stroke="${showPremise ? '#2B5B84' : '#1E2430'}" stroke-width="${showPremise ? '3.2' : '2.2'}"/>
+          <line x1="198" y1="78" x2="125" y2="156" stroke="${showPremise ? '#2B5B84' : '#1E2430'}" stroke-width="${showPremise ? '3.2' : '2.2'}"/>
           ${
-            hi
+            showTriangles
+              ? `<line x1="125" y1="26" x2="125" y2="156" stroke="${showShared ? '#C84B31' : '#5B6472'}" stroke-width="${showShared ? '4.2' : '2.2'}" ${showShared ? '' : 'stroke-dasharray="6 4"'} stroke-linecap="round"/>`
+              : ''
+          }
+          ${
+            showGoal
               ? `
-                <!-- 1 tick on AB and AD -->
-                <line x1="84" y1="47" x2="92" y2="57" stroke="#2D6A4F" stroke-width="2.2"/>
-                <line x1="166" y1="47" x2="158" y2="57" stroke="#2D6A4F" stroke-width="2.2"/>
-                <!-- 2 ticks on CB and CD -->
-                <line x1="81" y1="119" x2="90" y2="110" stroke="#2D6A4F" stroke-width="2"/>
-                <line x1="86" y1="124" x2="95" y2="115" stroke="#2D6A4F" stroke-width="2"/>
-                <line x1="169" y1="119" x2="160" y2="110" stroke="#2D6A4F" stroke-width="2"/>
-                <line x1="164" y1="124" x2="155" y2="115" stroke="#2D6A4F" stroke-width="2"/>
+                <path d="M 70 65 A 22 22 0 0 1 67 94" fill="none" stroke="#C84B31" stroke-width="3"/>
+                <path d="M 180 65 A 22 22 0 0 0 183 94" fill="none" stroke="#C84B31" stroke-width="3"/>
+                <text x="80" y="84" font-size="13" font-weight="700" fill="#C84B31">?</text>
+                <text x="163" y="84" font-size="13" font-weight="700" fill="#C84B31">?</text>
+              `
+              : ''
+          }
+          ${
+            showPremise
+              ? `
+                <line x1="84" y1="47" x2="92" y2="57" stroke="#2D6A4F" stroke-width="2.5"/>
+                <line x1="166" y1="47" x2="158" y2="57" stroke="#2D6A4F" stroke-width="2.5"/>
+                <line x1="81" y1="119" x2="90" y2="110" stroke="#2B5B84" stroke-width="2.3"/>
+                <line x1="86" y1="124" x2="95" y2="115" stroke="#2B5B84" stroke-width="2.3"/>
+                <line x1="169" y1="119" x2="160" y2="110" stroke="#2B5B84" stroke-width="2.3"/>
+                <line x1="164" y1="124" x2="155" y2="115" stroke="#2B5B84" stroke-width="2.3"/>
               `
               : ''
           }
           <text x="125" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">A</text>
-          <text x="37" y="83" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">B</text>
+          <text x="37" y="83" text-anchor="middle" font-size="14" font-weight="700" fill="${showGoal ? '#C84B31' : '#1E2430'}">B</text>
           <text x="125" y="175" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">C</text>
-          <text x="213" y="83" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">D</text>
+          <text x="213" y="83" text-anchor="middle" font-size="14" font-weight="700" fill="${showGoal ? '#C84B31' : '#1E2430'}">D</text>
         </svg>
       `;
     }
@@ -560,7 +640,7 @@
 
   // Navigation
   function showView(viewName) {
-    const views = ['home', 'study', 'history', 'quiz', 'result'];
+    const views = ['home', 'study', 'history', 'quiz', 'result', 'lecture'];
     for (const v of views) {
       const el = $(`view-${v}`);
       const active = v === viewName;
@@ -568,8 +648,8 @@
       el.classList.toggle('is-active', active);
     }
 
-    const isQuiz = viewName === 'quiz';
-    document.body.classList.toggle('is-quiz-active', isQuiz);
+    const isFocused = viewName === 'quiz' || viewName === 'lecture';
+    document.body.classList.toggle('is-quiz-active', isFocused);
 
     if (viewName === 'home' || viewName === 'study' || viewName === 'history') {
       state.activeTab = viewName;
@@ -618,6 +698,30 @@
         const cat = categories.find((c) => c.id === meta.categoryId);
         const catLabel = cat ? (cat.subject === cat.name ? cat.name : `${cat.subject}・${cat.name}`) : meta.categoryId;
         const stats = getSetStats(meta.id);
+
+        if (meta.type === 'lecture') {
+          return `
+            <article class="set-card">
+              <div class="set-card-top">
+                <span class="cat-badge" style="color:${escapeHTML(cat?.accent || '#2D6A4F')};background:${escapeHTML(cat?.accentSoft || '#EDF6F1')}">
+                  ${escapeHTML(catLabel)}・図解レクチャー
+                </span>
+                ${
+                  stats.completedCount > 0
+                    ? `<span class="lecture-done-badge">✓ 受講済み（${stats.completedCount}回）</span>`
+                    : ''
+                }
+              </div>
+              <h3 class="set-title">${escapeHTML(meta.title)}</h3>
+              <p class="set-subtitle">${escapeHTML(meta.subtitle)}</p>
+
+              <div style="margin-top: 14px;">
+                <button type="button" class="btn btn-primary btn-block" data-lecture-set="${escapeHTML(meta.id)}">レクチャーを見る（図解${stats.total}ステップ）</button>
+              </div>
+            </article>
+          `;
+        }
+
         const pct = stats.total ? Math.round((stats.mastered / stats.total) * 100) : 0;
         return `
           <article class="set-card">
@@ -653,6 +757,9 @@
       })
       .join('');
 
+    listEl.querySelectorAll('[data-lecture-set]').forEach((btn) => {
+      btn.addEventListener('click', () => startLecture(btn.dataset.lectureSet));
+    });
     listEl.querySelectorAll('[data-launch-set]').forEach((btn) => {
       btn.addEventListener('click', () => openLaunchModal(btn.dataset.launchSet));
     });
@@ -671,6 +778,149 @@
       weakBanner.hidden = false;
     } else {
       weakBanner.hidden = true;
+    }
+  }
+
+  // INTERACTIVE VISUAL LECTURE ENGINE
+  function startLecture(setId) {
+    const data = state.setsById[setId];
+    if (!data || !Array.isArray(data.steps) || !data.steps.length) return;
+    state.lecture = {
+      setId,
+      data,
+      index: 0,
+      revealedSteps: new Set(),
+    };
+    showView('lecture');
+    renderLectureStep();
+  }
+
+  function renderLectureStep() {
+    const lec = state.lecture;
+    if (!lec) return;
+    const { data, index } = lec;
+    const total = data.steps.length;
+    const step = data.steps[index];
+
+    $('lecture-title-label').textContent = data.title;
+    $('lecture-counter').textContent = `${index + 1} / ${total}`;
+    $('lecture-progress-bar').style.width = `${((index + 1) / total) * 100}%`;
+    $('lecture-problem-text').textContent = data.problem || '';
+    $('lecture-problem-details').open = index === 0;
+
+    $('lecture-diagram').innerHTML = renderLectureDiagramSVG(data.diagramFamily, step.diagramStep || index + 1);
+
+    const evEl = $('lecture-evidence');
+    if (Array.isArray(step.evidence) && step.evidence.length) {
+      evEl.innerHTML = step.evidence
+        .map(
+          (ev) => `
+          <span class="evidence-chip tone-${escapeHTML(ev.tone || 'green')}">
+            <span class="evidence-chip-kind">${escapeHTML(ev.kind)}</span>
+            <span>${escapeHTML(ev.text)}</span>
+          </span>`
+        )
+        .join('');
+      evEl.hidden = false;
+    } else {
+      evEl.hidden = true;
+    }
+
+    $('lecture-step-badge').textContent = step.badge || `ステップ ${index + 1} / ${total}`;
+    $('lecture-step-title').textContent = step.title || '';
+    $('lecture-step-lead').textContent = step.lead || '';
+
+    const bulletsEl = $('lecture-bullets');
+    if (Array.isArray(step.bullets) && step.bullets.length) {
+      bulletsEl.innerHTML = step.bullets.map((b) => `<li>${escapeHTML(b)}</li>`).join('');
+      bulletsEl.hidden = false;
+    } else {
+      bulletsEl.hidden = true;
+    }
+
+    const thinkWrap = $('lecture-think-wrap');
+    if (step.thinkPrompt) {
+      const isRevealed = lec.revealedSteps.has(index);
+      $('lecture-think-prompt').textContent = step.thinkPrompt;
+      $('lecture-think-cta').textContent = isRevealed ? '▲ 考え方を閉じる' : '▼ タップして考え方を見る';
+      const ansEl = $('lecture-think-answer');
+      ansEl.textContent = step.thinkAnswer || '';
+      ansEl.hidden = !isRevealed;
+      thinkWrap.hidden = false;
+    } else {
+      thinkWrap.hidden = true;
+    }
+
+    const proofWrap = $('lecture-proof-wrap');
+    if (Array.isArray(step.proofLines) && step.proofLines.length) {
+      $('lecture-condition-badge').textContent = step.condition ? `合同条件：${step.condition}` : '完成した証明';
+      $('lecture-proof-lines').innerHTML = step.proofLines
+        .map((line) => `<div class="proof-line role-${escapeHTML(line.role || 'declare')}">${escapeHTML(line.text)}</div>`)
+        .join('');
+      proofWrap.hidden = false;
+    } else {
+      proofWrap.hidden = true;
+    }
+
+    const tipEl = $('lecture-tip');
+    if (step.tip) {
+      tipEl.textContent = `ポイント：${step.tip}`;
+      tipEl.hidden = false;
+    } else {
+      tipEl.hidden = true;
+    }
+
+    $('btn-lecture-prev').disabled = index === 0;
+    const isLast = index >= total - 1;
+    $('btn-lecture-next').textContent = isLast ? 'わかった！レクチャー完了' : '次へ →';
+  }
+
+  async function completeLecture() {
+    const lec = state.lecture;
+    if (!lec) return;
+    const { data } = lec;
+    const total = data.steps.length;
+    const record = {
+      id: `rec-${Date.now()}`,
+      date: new Date().toISOString(),
+      setId: data.id,
+      setTitle: data.title,
+      mode: '図解レクチャー',
+      scopeLabel: `全${total}ステップ`,
+      correct: total,
+      total,
+      score: 100,
+      isLecture: true,
+      missed: [],
+    };
+
+    state.history.unshift(record);
+    if (state.history.length > 200) {
+      state.history = state.history.slice(0, 200);
+    }
+    saveJSON(STORAGE_KEYS.history, state.history);
+
+    state.lecture = null;
+    renderHome();
+    showView('home');
+    showToast(`${data.title} を完了しました！`);
+
+    const url = (state.settings.webhookUrl || '').trim();
+    if (url) {
+      try {
+        await postToWebhook(url, {
+          date: formatDateTime(record.date),
+          name: state.settings.learnerName || '',
+          setTitle: record.setTitle,
+          mode: `${record.mode}（${record.scopeLabel}）`,
+          correct: total,
+          total,
+          score: '完了',
+          missed: 'レクチャー完了',
+        });
+      } catch {
+        // Already saved locally
+      }
     }
   }
 
@@ -1302,11 +1552,12 @@
   // STUDY VIEW (暗記帳)
   function renderStudy() {
     const selectEl = $('study-set-select');
-    if (!state.studySetId && state.manifest.sets.length) {
-      state.studySetId = state.manifest.sets[0].id;
+    const studySets = state.manifest.sets.filter((s) => s.type !== 'lecture');
+    if ((!state.studySetId || !studySets.some((s) => s.id === state.studySetId)) && studySets.length) {
+      state.studySetId = studySets[0].id;
     }
 
-    selectEl.innerHTML = state.manifest.sets
+    selectEl.innerHTML = studySets
       .map(
         (s) =>
           `<option value="${escapeHTML(s.id)}" ${s.id === state.studySetId ? 'selected' : ''}>${escapeHTML(s.title)}</option>`
@@ -1323,7 +1574,7 @@
 
     const setData = state.setsById[state.studySetId];
     const listEl = $('study-list');
-    if (!setData) {
+    if (!setData || !Array.isArray(setData.questions)) {
       listEl.innerHTML = '<div class="empty-state">問題セットが見つかりません</div>';
       return;
     }
@@ -1420,23 +1671,24 @@
   function renderHistory() {
     renderHeader();
 
-    const totalTests = state.history.length;
-    const avgScore = totalTests
-      ? Math.round(state.history.reduce((sum, h) => sum + h.score, 0) / totalTests)
+    const totalRecords = state.history.length;
+    const scoredHistory = state.history.filter((h) => !h.isLecture);
+    const avgScore = scoredHistory.length
+      ? Math.round(scoredHistory.reduce((sum, h) => sum + h.score, 0) / scoredHistory.length)
       : null;
 
     const allQuestions = getAllQuestions();
     const masteredCount = allQuestions.filter((q) => getQuestionStatus(q.id) === 'mastered').length;
 
-    $('stat-total-tests').textContent = String(totalTests);
+    $('stat-total-tests').textContent = String(totalRecords);
     $('stat-avg-score').textContent = avgScore !== null ? String(avgScore) : '-';
     $('stat-mastered').textContent = String(masteredCount);
 
-    // Score trend chart (last 10 attempts, oldest -> newest)
+    // Score trend chart (last 10 scored test attempts, oldest -> newest)
     const trendCard = $('trend-card');
-    if (totalTests > 0) {
+    if (scoredHistory.length > 0) {
       trendCard.hidden = false;
-      const recent = state.history.slice(0, 10).reverse();
+      const recent = scoredHistory.slice(0, 10).reverse();
       $('score-chart').innerHTML = recent
         .map((r) => {
           const heightPct = Math.max(8, r.score);
@@ -1492,7 +1744,7 @@
 
     // History list
     const listEl = $('history-list');
-    if (!totalTests) {
+    if (!totalRecords) {
       listEl.innerHTML = '<div class="empty-state">まだテストの記録がありません。最初のテストに挑戦してみよう！</div>';
       return;
     }
@@ -1506,8 +1758,11 @@
             <p class="history-meta">${formatDateTime(rec.date)}・${escapeHTML(rec.mode)}（${escapeHTML(rec.scopeLabel)}）</p>
           </div>
           <div class="history-score">
-            <span class="history-score-num ${rec.score >= 80 ? 'is-high' : ''}">${rec.score}点</span>
-            <span class="history-score-frac">${rec.correct}/${rec.total}問</span>
+            ${
+              rec.isLecture
+                ? `<span class="history-score-num is-high">完了</span><span class="history-score-frac">${rec.total}ステップ</span>`
+                : `<span class="history-score-num ${rec.score >= 80 ? 'is-high' : ''}">${rec.score}点</span><span class="history-score-frac">${rec.correct}/${rec.total}問</span>`
+            }
           </div>
         </button>`
       )
@@ -1524,39 +1779,45 @@
   function openHistoryDetailModal(record) {
     state.selectedHistoryRecord = record;
     $('history-detail-sub').textContent = `${formatDateTime(record.date)}・${record.mode}（${record.scopeLabel}）`;
-    $('history-detail-title').textContent = `${record.setTitle}：${record.score}点（${record.correct}/${record.total}問）`;
+    $('history-detail-title').textContent = record.isLecture
+      ? `${record.setTitle}：受講完了`
+      : `${record.setTitle}：${record.score}点（${record.correct}/${record.total}問）`;
 
     const body = $('history-detail-body');
     const blocks = [];
 
-    if (Array.isArray(record.unitSummary) && record.unitSummary.length > 0) {
-      blocks.push(`
-        <p class="option-label">単元別の理解度</p>
-        <div class="diagnosis-list">${renderDiagnosisListHTML(record.unitSummary)}</div>
-      `);
-    }
-
-    if (!record.missed || record.missed.length === 0) {
-      blocks.push('<div class="empty-state">全問正解でした！素晴らしい結果です。</div>');
+    if (record.isLecture) {
+      blocks.push('<div class="empty-state">図解レクチャーを最後まで完了しました！</div>');
     } else {
-      blocks.push(`
-        <p class="option-label">間違えた問題（${record.missed.length}問）</p>
-        ${record.missed
-          .map(
-            (m) => `
-          <div class="review-item is-wrong">
-            <span class="review-mark is-err">×</span>
-            <div class="review-body">
-              <p class="review-sentence">${escapeHTML(m.sentence)}</p>
-              <p class="review-reading">
-                <strong>${escapeHTML(m.target)}</strong> ＝ <strong>${escapeHTML(m.answer)}</strong>
-                <span class="review-wrong-input">回答：${escapeHTML(m.userAnswer)}</span>
-              </p>
-            </div>
-          </div>`
-          )
-          .join('')}
-      `);
+      if (Array.isArray(record.unitSummary) && record.unitSummary.length > 0) {
+        blocks.push(`
+          <p class="option-label">単元別の理解度</p>
+          <div class="diagnosis-list">${renderDiagnosisListHTML(record.unitSummary)}</div>
+        `);
+      }
+
+      if (!record.missed || record.missed.length === 0) {
+        blocks.push('<div class="empty-state">全問正解でした！素晴らしい結果です。</div>');
+      } else {
+        blocks.push(`
+          <p class="option-label">間違えた問題（${record.missed.length}問）</p>
+          ${record.missed
+            .map(
+              (m) => `
+            <div class="review-item is-wrong">
+              <span class="review-mark is-err">×</span>
+              <div class="review-body">
+                <p class="review-sentence">${escapeHTML(m.sentence)}</p>
+                <p class="review-reading">
+                  <strong>${escapeHTML(m.target)}</strong> ＝ <strong>${escapeHTML(m.answer)}</strong>
+                  <span class="review-wrong-input">回答：${escapeHTML(m.userAnswer)}</span>
+                </p>
+              </div>
+            </div>`
+            )
+            .join('')}
+        `);
+      }
     }
 
     body.innerHTML = blocks.join('');
@@ -1648,6 +1909,39 @@
       state.quiz = null;
       renderHome();
       showView('home');
+    });
+
+    // Visual Lecture Screen
+    $('btn-lecture-exit').addEventListener('click', () => {
+      state.lecture = null;
+      renderHome();
+      showView('home');
+    });
+    $('btn-lecture-think').addEventListener('click', () => {
+      if (!state.lecture) return;
+      const idx = state.lecture.index;
+      if (state.lecture.revealedSteps.has(idx)) {
+        state.lecture.revealedSteps.delete(idx);
+      } else {
+        state.lecture.revealedSteps.add(idx);
+      }
+      renderLectureStep();
+    });
+    $('btn-lecture-prev').addEventListener('click', () => {
+      if (!state.lecture || state.lecture.index <= 0) return;
+      state.lecture.index -= 1;
+      renderLectureStep();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    $('btn-lecture-next').addEventListener('click', () => {
+      if (!state.lecture) return;
+      if (state.lecture.index < state.lecture.data.steps.length - 1) {
+        state.lecture.index += 1;
+        renderLectureStep();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        completeLecture();
+      }
     });
 
     // Result Screen

@@ -1,0 +1,85 @@
+{
+  "id": "math-g2-lecture-bisector",
+  "categoryId": "math",
+  "title": "証明の考え方レクチャー③",
+  "subtitle": "角の二等分線と共通な辺（BD = CD をどう思いつく？）",
+  "type": "lecture",
+  "diagramFamily": "lecture-bisector",
+  "problem": "△ABC で、AB = AC で、∠A の二等分線と辺 BC との交点を D とするとき、BD = CD であることを証明しなさい。",
+  "steps": [
+    {
+      "badge": "ステップ 1 / 6",
+      "title": "まずは図と条件を整理しよう",
+      "diagramStep": 1,
+      "lead": "1つの大きな三角形が、真ん中の線 AD で左右2つに分かれている形です。",
+      "bullets": [
+        "わかっていること（仮定）：AB = AC、AD は ∠A の二等分線",
+        "言いたいこと（結論）：BD = CD"
+      ],
+      "tip": "「角の二等分線」という言葉は「左右の角が等しい」という意味のヒントです。"
+    },
+    {
+      "badge": "ステップ 2 / 6",
+      "title": "ゴール（結論）から逆算しよう",
+      "diagramStep": 2,
+      "lead": "図の下の赤い2本、BD と CD が同じ長さだと言えればゴールです。",
+      "thinkPrompt": "考えてみよう：BD = CD を言うには、どの2つの三角形を比べればいい？",
+      "thinkAnswer": "左の △ABD と右の △ACD が合同だと言えれば、対応する辺だから BD = CD と言えます！",
+      "tip": "左右に並んだ2つの三角形を、真ん中の線 AD で折り重ねるイメージを持とう。"
+    },
+    {
+      "badge": "ステップ 3 / 6",
+      "title": "合同にする2つの三角形を決める",
+      "diagramStep": 3,
+      "lead": "左の緑（△ABD）と、右のオレンジ（△ACD）をターゲットにします。",
+      "bullets": [
+        "緑の三角形：△ABD",
+        "オレンジの三角形：△ACD",
+        "折り重ねて重なる頂点：A ↔ A、B ↔ C、D ↔ D"
+      ],
+      "tip": "A と D はどちらの三角形にも入っているので、B と C だけが入れ替わります。"
+    },
+    {
+      "badge": "ステップ 4 / 6",
+      "title": "証拠①②：問題文の「仮定」を図に書き込む",
+      "diagramStep": 4,
+      "lead": "仮定の「AB = AC」と「∠A の二等分線（∠BAD = ∠CAD）」を図に書き込みます。",
+      "evidence": [
+        { "kind": "仮定（辺）", "text": "AB = AC", "tone": "green" },
+        { "kind": "仮定（角）", "text": "∠BAD = ∠CAD", "tone": "blue" }
+      ],
+      "tip": "辺が1組、角が1組そろいました。あと1つ証拠が隠れています！"
+    },
+    {
+      "badge": "ステップ 5 / 6",
+      "title": "証拠③：くっついている「共通な辺」を見つける",
+      "diagramStep": 5,
+      "lead": "緑の三角形とオレンジの三角形がぴったりくっついている真ん中の赤い線 AD を見てください！",
+      "thinkPrompt": "図を見て確認：真ん中の線 AD は、なぜ等しい条件に使える？",
+      "thinkAnswer": "△ABD と △ACD の両方が使っている「共通な辺」なので、当然同じ長さ（AD = AD）だからです！",
+      "evidence": [
+        { "kind": "仮定（辺）", "text": "AB = AC", "tone": "green" },
+        { "kind": "仮定（角）", "text": "∠BAD = ∠CAD", "tone": "blue" },
+        { "kind": "共通（辺）", "text": "AD = AD", "tone": "red" }
+      ],
+      "tip": "2つの三角形が1本の辺でくっついていたら、必ず「共通な辺」が使えます！"
+    },
+    {
+      "badge": "ステップ 6 / 6",
+      "title": "図の証拠をそのまま文章に翻訳する",
+      "diagramStep": 6,
+      "lead": "図を見ると「緑と赤の2組の辺」と「その間に挟まれた青い角」がそろっています！順番に書いて完成です。",
+      "condition": "2組の辺とその間の角がそれぞれ等しい",
+      "proofLines": [
+        { "role": "declare", "text": "△ABD と △ACD で" },
+        { "role": "premise", "text": "仮定より、AB = AC …①" },
+        { "role": "premise", "text": "∠BAD = ∠CAD …②" },
+        { "role": "reason", "text": "共通な辺なので、AD = AD …③" },
+        { "role": "conclude", "text": "①、②、③より、2組の辺とその間の角がそれぞれ等しいので" },
+        { "role": "conclude", "text": "△ABD ≡ △ACD" },
+        { "role": "final", "text": "合同な図形の対応する辺は等しいので、BD = CD" }
+      ],
+      "tip": "「共通な辺」に気づけるようになると、証明問題が一気に解けるようになります！"
+    }
+  ]
+}

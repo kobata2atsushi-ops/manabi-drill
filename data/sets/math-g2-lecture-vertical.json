@@ -1,0 +1,85 @@
+{
+  "id": "math-g2-lecture-vertical",
+  "categoryId": "math",
+  "title": "証明の考え方レクチャー②",
+  "subtitle": "中点と対頂角（AC = BD をどう思いつく？）",
+  "type": "lecture",
+  "diagramFamily": "lecture-bowtie",
+  "problem": "2つの線分 AB と CD が点 O で交わり、AO = BO、CO = DO であるとき、AC = BD であることを証明しなさい。",
+  "steps": [
+    {
+      "badge": "ステップ 1 / 6",
+      "title": "まずは図と条件を整理しよう",
+      "diagramStep": 1,
+      "lead": "蝶々（ちょうちょ）のように2つの三角形が向かい合った定番の形です。",
+      "bullets": [
+        "わかっていること（仮定）：AO = BO、CO = DO",
+        "言いたいこと（結論）：AC = BD"
+      ],
+      "tip": "問題文の情報を「わかっていること」と「言いたいこと」に分けるところから始めよう。"
+    },
+    {
+      "badge": "ステップ 2 / 6",
+      "title": "ゴール（結論）から逆算しよう",
+      "diagramStep": 2,
+      "lead": "図の赤い2本の線 AC と BD が同じ長さだと言えればゴールです。",
+      "thinkPrompt": "考えてみよう：AC = BD を言うには、どの2つの三角形を合同にすればいい？",
+      "thinkAnswer": "左の △AOC と右の △BOD が合同だと言えれば、対応する辺として AC = BD が導けます！",
+      "tip": "結論の辺（AC と BD）を両側に持つ2つの三角形を見つけます。"
+    },
+    {
+      "badge": "ステップ 3 / 6",
+      "title": "合同にする2つの三角形を決める",
+      "diagramStep": 3,
+      "lead": "左の緑の三角形（△AOC）と、右のオレンジの三角形（△BOD）をターゲットにします。",
+      "bullets": [
+        "緑の三角形：△AOC",
+        "オレンジの三角形：△BOD",
+        "重なる頂点の対応：A ↔ B、O ↔ O、C ↔ D"
+      ],
+      "tip": "AO と BO、CO と DO が対応するので、頂点の順番は「AOC」と「BOD」でそろえます。"
+    },
+    {
+      "badge": "ステップ 4 / 6",
+      "title": "証拠①②：問題文の「仮定」を図に書き込む",
+      "diagramStep": 4,
+      "lead": "問題文に書いてある2組の辺を、図に印（｜と∥）で書き込みます。",
+      "evidence": [
+        { "kind": "仮定（辺）", "text": "AO = BO", "tone": "green" },
+        { "kind": "仮定（辺）", "text": "CO = DO", "tone": "blue" }
+      ],
+      "tip": "すでに2組の辺がそろいました！あと1つ、その「間の角」が等しければ合同になります。"
+    },
+    {
+      "badge": "ステップ 5 / 6",
+      "title": "証拠③：バッテン（×）から対頂角を見つける",
+      "diagramStep": 5,
+      "lead": "問題文には角度のことが何も書いてありません。でも図の真ん中を見ると、2本の直線がバッテン（×）に交わっています！",
+      "thinkPrompt": "図を見て確認：向かい合う赤い角（∠AOC と ∠BOD）が等しい理由は？",
+      "thinkAnswer": "「対頂角は等しい」からです！平行でなくても、2直線が交われば向かい合う角は必ず等しくなります。",
+      "evidence": [
+        { "kind": "仮定（辺）", "text": "AO = BO", "tone": "green" },
+        { "kind": "仮定（辺）", "text": "CO = DO", "tone": "blue" },
+        { "kind": "対頂角（角）", "text": "∠AOC = ∠BOD", "tone": "red" }
+      ],
+      "tip": "図にバッテン（×）があったら「対頂角」が隠れた3つ目の証拠です！"
+    },
+    {
+      "badge": "ステップ 6 / 6",
+      "title": "図の証拠をそのまま文章に翻訳する",
+      "diagramStep": 6,
+      "lead": "図の印を見ると「2組の辺（緑・青）」と「その間の角（赤）」がそろっています。見つけた順に文章にまとめましょう。",
+      "condition": "2組の辺とその間の角がそれぞれ等しい",
+      "proofLines": [
+        { "role": "declare", "text": "△AOC と △BOD で" },
+        { "role": "premise", "text": "仮定より、AO = BO …①" },
+        { "role": "premise", "text": "CO = DO …②" },
+        { "role": "reason", "text": "対頂角は等しいので、∠AOC = ∠BOD …③" },
+        { "role": "conclude", "text": "①、②、③より、2組の辺とその間の角がそれぞれ等しいので" },
+        { "role": "conclude", "text": "△AOC ≡ △BOD" },
+        { "role": "final", "text": "合同な図形の対応する辺は等しいので、AC = BD" }
+      ],
+      "tip": "仮定2つ＋対頂角1つの王道パターン！とてもよく出るので形ごと覚えておこう。"
+    }
+  ]
+}
