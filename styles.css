@@ -1589,3 +1589,229 @@ body.is-quiz-active .toast {
     border-radius: 22px;
   }
 }
+
+/* ==========================================================
+   Math Display, Diagrams & Unit Diagnostic Report
+   ========================================================== */
+
+.prompt-sentence.is-math {
+  font-family: var(--font-sans);
+  font-size: 1.04rem;
+  font-weight: 600;
+  line-height: 1.65;
+  text-align: left;
+  letter-spacing: 0.01em;
+  padding: 6px 4px;
+  word-break: normal;
+}
+
+.prompt-formula {
+  margin-top: 12px;
+  padding: 16px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-paper);
+  border: 1px solid var(--border-soft);
+  text-align: center;
+  font-family: var(--font-sans);
+  font-size: clamp(1.22rem, 4.8vw, 1.48rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--ink-primary);
+  line-height: 1.5;
+}
+
+.prompt-diagram {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-paper);
+  border: 1px solid var(--border-soft);
+}
+
+.prompt-diagram svg {
+  max-width: 240px;
+  width: 100%;
+  height: auto;
+}
+
+.math-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 3px;
+  line-height: 1.1;
+  font-size: 0.86em;
+}
+
+.math-frac .frac-num {
+  border-bottom: 1.6px solid currentColor;
+  padding: 0 4px 1px;
+}
+
+.math-frac .frac-den {
+  padding: 1px 4px 0;
+}
+
+.choice-grid.is-single-col {
+  grid-template-columns: 1fr;
+}
+
+.choice-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  line-height: 1.35;
+}
+
+.explain-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1.65;
+}
+
+.point-box {
+  background: #EDF6F1;
+  border: 1px solid #C2E1CF;
+  color: #1F513B;
+  padding: 8px 11px;
+  border-radius: 9px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.launch-mode-note {
+  margin: -4px 0 14px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: #EDF6F1;
+  color: #1F513B;
+  font-weight: 600;
+}
+
+/* Unit Diagnosis Report */
+.diagnosis-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.diag-row {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-soft);
+  background: var(--bg-paper);
+}
+
+.diag-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.diag-unit-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.diag-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.diag-frac {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.diag-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: var(--radius-full);
+}
+
+.diag-badge.is-good {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.diag-badge.is-mid {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.diag-badge.is-weak {
+  background: var(--err-soft);
+  color: var(--err);
+}
+
+.diag-bar-track {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.diag-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+}
+
+.diag-bar-fill.is-good {
+  background: var(--ok);
+}
+
+.diag-bar-fill.is-mid {
+  background: #D99026;
+}
+
+.diag-bar-fill.is-weak {
+  background: var(--err);
+}
+
+.diagnosis-advice {
+  margin-top: 12px;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  background: #EDF6F1;
+  border: 1px solid #C2E1CF;
+  color: #1F513B;
+  font-size: 0.83rem;
+  line-height: 1.55;
+}
+
+.diagnosis-advice strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.study-sentence.is-math {
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.study-formula {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg-paper);
+  font-size: 1.02rem;
+  font-weight: 700;
+  text-align: center;
+}
+

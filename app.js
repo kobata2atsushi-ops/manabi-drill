@@ -147,12 +147,145 @@
     return pool.filter((q) => getQuestionStatus(q.id) === 'weak');
   }
 
+  function isMathQuestion(q) {
+    return Boolean(q && (q.prompt !== undefined || q.unit !== undefined));
+  }
+
+  function renderMathHTML(raw) {
+    let s = escapeHTML(raw ?? '');
+    // Stacked textbook fraction: [[num/den]]
+    s = s.replace(/\[\[([^/\]]+)\/([^\]]+)\]\]/g, '<span class="math-frac"><span class="frac-num">$1</span><span class="frac-den">$2</span></span>');
+    // Superscripts: ^2, ^3
+    s = s.replace(/\^(\d+)/g, '<sup>$1</sup>');
+    return s;
+  }
+
+  function stripMathMarkup(raw) {
+    return String(raw ?? '')
+      .replace(/\[\[([^/\]]+)\/([^\]]+)\]\]/g, '$1/$2')
+      .replace(/\^2/g, '²')
+      .replace(/\^3/g, '³');
+  }
+
+  function renderDiagramSVG(diagramId) {
+    if (diagramId === 'sector-6-90') {
+      return `
+        <svg viewBox="0 0 220 170" role="img" aria-label="半径6cm、中心角90度のおうぎ形">
+          <path d="M 54 140 L 164 140 A 110 110 0 0 0 54 30 Z" fill="#EDF6F1" stroke="#2D6A4F" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M 54 122 L 72 122 L 72 140" fill="none" stroke="#2D6A4F" stroke-width="2"/>
+          <text x="80" y="128" font-size="14" font-weight="700" fill="#1F513B">90°</text>
+          <text x="108" y="160" text-anchor="middle" font-size="15" font-weight="700" fill="#1E2430">6 cm</text>
+          <text x="30" y="90" text-anchor="middle" font-size="14" font-weight="700" fill="#5B6472">6 cm</text>
+        </svg>
+      `;
+    }
+    if (diagramId === 'prism-tri-4-3-5') {
+      return `
+        <svg viewBox="0 0 240 185" role="img" aria-label="底面が底辺4cm、高さ3cmの直角三角形で、高さが5cmの三角柱">
+          <!-- Hidden back edges -->
+          <line x1="78" y1="30" x2="78" y2="112" stroke="#8FA89B" stroke-width="1.8" stroke-dasharray="5 4"/>
+          <line x1="42" y1="146" x2="78" y2="112" stroke="#8FA89B" stroke-width="1.8" stroke-dasharray="5 4"/>
+          <line x1="172" y1="146" x2="78" y2="112" stroke="#8FA89B" stroke-width="1.8" stroke-dasharray="5 4"/>
+          <!-- Base fill -->
+          <polygon points="42,146 172,146 78,112" fill="#E3F1E9" opacity="0.75"/>
+          <!-- Top triangle -->
+          <polygon points="42,64 172,64 78,30" fill="#EDF6F1" stroke="#2D6A4F" stroke-width="2.4" stroke-linejoin="round"/>
+          <!-- Visible vertical & bottom edges -->
+          <line x1="42" y1="64" x2="42" y2="146" stroke="#2D6A4F" stroke-width="2.4"/>
+          <line x1="172" y1="64" x2="172" y2="146" stroke="#2D6A4F" stroke-width="2.4"/>
+          <line x1="42" y1="146" x2="172" y2="146" stroke="#2D6A4F" stroke-width="2.4"/>
+          <!-- Right angle mark on top triangle near (78, 30) -> actually right angle at (42, 64) / (78, 30) -->
+          <polyline points="54,64 62,56 50,56" fill="none" stroke="#2D6A4F" stroke-width="1.8"/>
+          <!-- Labels -->
+          <text x="107" y="168" text-anchor="middle" font-size="14" font-weight="700" fill="#1E2430">4 cm</text>
+          <text x="48" y="42" text-anchor="end" font-size="14" font-weight="700" fill="#1E2430">3 cm</text>
+          <text x="184" y="110" font-size="14" font-weight="700" fill="#1F513B">5 cm</text>
+        </svg>
+      `;
+    }
+    return '';
+  }
+
   function buildSentenceHTML(q, targetClass = 'target-kanji') {
+    if (isMathQuestion(q)) {
+      return renderMathHTML(q.prompt || '');
+    }
     return `${escapeHTML(q.promptBefore)}<span class="${targetClass}">${escapeHTML(q.target)}</span>${escapeHTML(q.promptAfter)}`;
   }
 
   function buildPlainSentence(q) {
+    if (isMathQuestion(q)) {
+      const parts = [q.unit ? `[${q.unit}]` : '', q.prompt || '', q.formula ? stripMathMarkup(q.formula) : ''].filter(Boolean);
+      return parts.join(' ');
+    }
     return `${q.promptBefore}${q.target}${q.promptAfter}`;
+  }
+
+  function buildUnitDiagnosis(results, unitsOrder = []) {
+    const map = new Map();
+    for (const u of unitsOrder) {
+      map.set(u, { unit: u, correct: 0, total: 0 });
+    }
+    for (const r of results) {
+      const u = r.question.unit;
+      if (!u) continue;
+      if (!map.has(u)) {
+        map.set(u, { unit: u, correct: 0, total: 0 });
+      }
+      const entry = map.get(u);
+      entry.total += 1;
+      if (r.isCorrect) entry.correct += 1;
+    }
+    return [...map.values()]
+      .filter((item) => item.total > 0)
+      .map((item) => {
+        const pct = Math.round((item.correct / item.total) * 100);
+        let status = 'good';
+        let label = '◎ ばっちり';
+        if (pct < 50) {
+          status = 'weak';
+          label = '× 要復習';
+        } else if (pct < 100) {
+          status = 'mid';
+          label = '△ あと少し';
+        }
+        return { ...item, pct, status, label };
+      });
+  }
+
+  function renderDiagnosisListHTML(unitSummary) {
+    return unitSummary
+      .map(
+        (u) => `
+        <div class="diag-row">
+          <div class="diag-row-top">
+            <span class="diag-unit-name">${escapeHTML(u.unit)}</span>
+            <span class="diag-right">
+              <span class="diag-frac">${u.correct} / ${u.total}問</span>
+              <span class="diag-badge is-${u.status}">${u.label}</span>
+            </span>
+          </div>
+          <div class="diag-bar-track">
+            <div class="diag-bar-fill is-${u.status}" style="width:${Math.max(6, u.pct)}%"></div>
+          </div>
+        </div>`
+      )
+      .join('');
+  }
+
+  function buildDiagnosisAdviceHTML(unitSummary) {
+    const weak = unitSummary.filter((u) => u.status === 'weak');
+    const mid = unitSummary.filter((u) => u.status === 'mid');
+    if (weak.length === 0 && mid.length === 0) {
+      return '<strong>全単元ばっちりです！</strong>中1の基礎がしっかり定着しています。この調子で中2の単元にも自信をもって進めます。';
+    }
+    const targets = weak.length > 0 ? weak : mid;
+    const priorityNames = targets.slice(0, 2).map((u) => `「${u.unit}」`).join('と');
+    const reason =
+      targets.some((u) => ['正負の数', '文字と式', '一次方程式'].includes(u.unit))
+        ? 'ここは中2の計算や連立方程式の土台になる単元なので、最優先で復習すると全体の点数がグッと伸びます。'
+        : 'まずは間違えた問題の解き方とポイントを見直してから、もう一度チャレンジしてみましょう。';
+    return `<strong>おすすめの復習スタート：${escapeHTML(priorityNames)}</strong>${escapeHTML(reason)}`;
   }
 
   // Navigation
@@ -276,20 +409,47 @@
     if (!setData) return;
 
     const stats = getSetStats(setId);
+    const allowedModes = Array.isArray(setData.modes) && setData.modes.length ? setData.modes : ['input', 'choice'];
+    const choiceOnly = allowedModes.length === 1 && allowedModes[0] === 'choice';
+
     state.launch.setId = setId;
+    if (choiceOnly) {
+      state.launch.mode = 'choice';
+    } else if (!allowedModes.includes(state.launch.mode)) {
+      state.launch.mode = allowedModes[0];
+    }
+
+    state.launch.order = setData.defaultOrder || 'random';
     if (state.launch.scope === 'weak' && stats.weak === 0) {
+      state.launch.scope = 'all';
+    }
+    if (setData.diagnostic) {
       state.launch.scope = 'all';
     }
 
     $('launch-modal-sub').textContent = setData.subtitle;
     $('launch-modal-title').textContent = setData.title;
 
+    $('launch-mode-group').hidden = choiceOnly;
+    const modeNote = $('launch-mode-note');
+    if (choiceOnly) {
+      modeNote.textContent = '※ 紙やノートに計算して、4択から答えを選ぶ診断形式です';
+      modeNote.hidden = false;
+    } else {
+      modeNote.hidden = true;
+    }
+
     const allBtn = document.querySelector('[data-opt-scope="all"]');
     allBtn.textContent = `全問（${setData.questions.length}問）`;
+
+    const scope10Btn = $('opt-scope-10');
+    scope10Btn.hidden = Boolean(setData.diagnostic) || setData.questions.length <= 10;
 
     const weakBtn = $('opt-scope-weak');
     weakBtn.textContent = `苦手だけ（${stats.weak}問）`;
     weakBtn.disabled = stats.weak === 0;
+
+    $('opt-order-sequential').textContent = setData.diagnostic ? '単元順（1〜）' : 'プリント順（1〜）';
 
     syncLaunchModalUI();
     $('launch-modal').hidden = false;
@@ -312,7 +472,7 @@
   }
 
   // QUIZ ENGINE
-  function startQuiz({ setId, title, instruction, questions, mode, scopeLabel }) {
+  function startQuiz({ setId, title, instruction, questions, mode, scopeLabel, unitsOrder }) {
     if (!questions.length) {
       showToast('出題できる問題がありません');
       return;
@@ -324,6 +484,7 @@
       instruction: instruction || '色つきの部分の読み方を答えよう',
       mode,
       scopeLabel,
+      unitsOrder: unitsOrder || [],
       questions,
       index: 0,
       correctCount: 0,
@@ -365,6 +526,7 @@
       questions: pool,
       mode: state.launch.mode,
       scopeLabel,
+      unitsOrder: setData.unitsOrder || [],
     });
   }
 
@@ -374,22 +536,25 @@
       showToast('現在、苦手な問題はありません！');
       return;
     }
+    const hasMath = weakList.some((q) => isMathQuestion(q));
     const title = setId && state.setsById[setId]
       ? `${state.setsById[setId].title}（苦手復習）`
       : '苦手問題まとめ復習';
     startQuiz({
       setId: setId || weakList[0].setId,
       title,
-      instruction: '間違えた問題の読み方をもう一度確認しよう',
+      instruction: hasMath ? '間違えた問題をもう一度確認しよう' : '間違えた問題の読み方をもう一度確認しよう',
       questions: weakList,
-      mode: state.launch.mode || 'input',
+      mode: hasMath ? 'choice' : (state.launch.mode || 'input'),
       scopeLabel: `苦手復習 ${weakList.length}問`,
+      unitsOrder: setId && state.setsById[setId]?.unitsOrder ? state.setsById[setId].unitsOrder : [],
     });
   }
 
   function renderQuizQuestion() {
     const qz = state.quiz;
     const q = qz.questions[qz.index];
+    const isMath = isMathQuestion(q);
     qz.answered = false;
 
     const total = qz.questions.length;
@@ -400,10 +565,33 @@
     $('quiz-progress-bar').style.width = `${(currentNum / total) * 100}%`;
     $('quiz-live-score').textContent = `${qz.correctCount}問正解`;
 
-    $('quiz-q-badge').textContent = `プリント No.${q.number}`;
+    $('quiz-q-badge').textContent = isMath
+      ? `${q.unit || '数学'}${q.level ? `・${q.level}` : ''}`
+      : `プリント No.${q.number}`;
     $('quiz-mode-pill').textContent = qz.mode === 'input' ? '入力テスト' : '4択クイズ';
-    $('quiz-instruction').textContent = qz.instruction;
-    $('quiz-sentence').innerHTML = buildSentenceHTML(q);
+    $('quiz-instruction').textContent = isMath
+      ? '紙やノートに計算して、正しい答えを選ぼう'
+      : qz.instruction;
+
+    const sentenceEl = $('quiz-sentence');
+    sentenceEl.classList.toggle('is-math', isMath);
+    sentenceEl.innerHTML = buildSentenceHTML(q);
+
+    const formulaEl = $('quiz-formula');
+    if (isMath && q.formula) {
+      formulaEl.innerHTML = renderMathHTML(q.formula);
+      formulaEl.hidden = false;
+    } else {
+      formulaEl.hidden = true;
+    }
+
+    const diagramEl = $('quiz-diagram');
+    if (isMath && q.diagram) {
+      diagramEl.innerHTML = renderDiagramSVG(q.diagram);
+      diagramEl.hidden = false;
+    } else {
+      diagramEl.hidden = true;
+    }
 
     $('quiz-feedback').hidden = true;
     $('quiz-input-hint').hidden = true;
@@ -411,7 +599,7 @@
     const inputArea = $('quiz-input-area');
     const choiceArea = $('quiz-choice-area');
 
-    if (qz.mode === 'input') {
+    if (qz.mode === 'input' && !isMath) {
       inputArea.hidden = false;
       choiceArea.hidden = true;
       const inputEl = $('quiz-text-input');
@@ -424,11 +612,13 @@
       inputArea.hidden = true;
       choiceArea.hidden = false;
       const choices = shuffle(q.choices);
+      const hasLongChoice = choices.some((ch) => stripMathMarkup(ch).length >= 9);
+      choiceArea.classList.toggle('is-single-col', hasLongChoice);
       choiceArea.innerHTML = choices
         .map(
           (ch, idx) => `
           <button type="button" class="choice-btn" id="choice-opt-${idx}" data-choice="${escapeHTML(ch)}">
-            ${escapeHTML(ch)}
+            ${isMath ? renderMathHTML(ch) : escapeHTML(ch)}
           </button>`
         )
         .join('');
@@ -473,8 +663,12 @@
     qz.answered = true;
 
     const q = qz.questions[qz.index];
-    const normalized = normalizeReading(userAnswer);
-    const accepted = [q.answer, ...(q.acceptedAnswers || [])].map(normalizeReading);
+    const isMath = isMathQuestion(q);
+    const rawUser = String(userAnswer ?? '').trim();
+    const normalized = isMath ? rawUser : normalizeReading(rawUser);
+    const accepted = [q.answer, ...(q.acceptedAnswers || [])].map((a) =>
+      isMath ? String(a).trim() : normalizeReading(a)
+    );
     const isCorrect = normalized !== '' && accepted.includes(normalized);
 
     if (isCorrect) {
@@ -512,7 +706,7 @@
     $('quiz-live-score').textContent = `${qz.correctCount}問正解`;
 
     // Lock inputs / style choices
-    if (qz.mode === 'input') {
+    if (qz.mode === 'input' && !isMath) {
       $('quiz-text-input').disabled = true;
       $('btn-quiz-submit').disabled = true;
       $('btn-quiz-skip').disabled = true;
@@ -520,7 +714,7 @@
     } else {
       document.querySelectorAll('#quiz-choice-area .choice-btn').forEach((btn) => {
         btn.disabled = true;
-        const val = normalizeReading(btn.dataset.choice);
+        const val = isMath ? String(btn.dataset.choice).trim() : normalizeReading(btn.dataset.choice);
         if (accepted.includes(val)) {
           btn.classList.add('is-correct');
         } else if (btn === clickedChoiceBtn) {
@@ -537,18 +731,49 @@
     $('feedback-icon').textContent = isCorrect ? '◎' : '×';
     $('feedback-verdict').textContent = isCorrect ? '正解！' : 'おしい！';
 
-    if (isCorrect) {
-      $('feedback-answer-line').innerHTML = `<strong>${escapeHTML(q.target)}</strong> ＝ <strong>${escapeHTML(q.answer)}</strong>`;
-    } else {
-      $('feedback-answer-line').innerHTML =
-        `正解は <strong>${escapeHTML(q.answer)}</strong>（あなたの回答：${escapeHTML(normalized || 'わからない')}）`;
-    }
+    if (isMath) {
+      const ansHTML = renderMathHTML(q.answer);
+      const userHTML = renderMathHTML(normalized || 'わからない');
+      $('feedback-answer-line').innerHTML = isCorrect
+        ? `正解：<strong>${ansHTML}</strong>`
+        : `正解は <strong>${ansHTML}</strong>（あなたの回答：${userHTML}）`;
 
-    $('feedback-meaning').textContent = q.meaning || '-';
-    $('feedback-kanji-meta').textContent = `${q.kanji}（${q.strokes}・部首：${q.radical}・読み：${q.readings}）`;
-    $('feedback-compounds').innerHTML = (q.compounds || [])
-      .map((c) => `<span class="compound-chip">${escapeHTML(c)}</span>`)
-      .join('');
+      $('feedback-row-meaning').hidden = true;
+      $('feedback-row-kanji').hidden = true;
+      $('feedback-row-compounds').hidden = true;
+
+      $('feedback-row-explain').hidden = false;
+      $('feedback-explain').innerHTML = (q.explanation || '')
+        .split('\n')
+        .map((line) => `<div>${renderMathHTML(line)}</div>`)
+        .join('');
+
+      $('feedback-row-point').hidden = !q.point;
+      $('feedback-point').innerHTML = renderMathHTML(q.point || '');
+
+      $('feedback-row-unit').hidden = !q.unit;
+      $('feedback-unit').textContent = `${q.unit || ''}${q.level ? `（${q.level}）` : ''}`;
+    } else {
+      if (isCorrect) {
+        $('feedback-answer-line').innerHTML = `<strong>${escapeHTML(q.target)}</strong> ＝ <strong>${escapeHTML(q.answer)}</strong>`;
+      } else {
+        $('feedback-answer-line').innerHTML =
+          `正解は <strong>${escapeHTML(q.answer)}</strong>（あなたの回答：${escapeHTML(normalized || 'わからない')}）`;
+      }
+
+      $('feedback-row-meaning').hidden = false;
+      $('feedback-row-kanji').hidden = false;
+      $('feedback-row-compounds').hidden = false;
+      $('feedback-row-explain').hidden = true;
+      $('feedback-row-point').hidden = true;
+      $('feedback-row-unit').hidden = true;
+
+      $('feedback-meaning').textContent = q.meaning || '-';
+      $('feedback-kanji-meta').textContent = `${q.kanji}（${q.strokes}・部首：${q.radical}・読み：${q.readings}）`;
+      $('feedback-compounds').innerHTML = (q.compounds || [])
+        .map((c) => `<span class="compound-chip">${escapeHTML(c)}</span>`)
+        .join('');
+    }
 
     const noteEl = $('feedback-note');
     if (q.note) {
@@ -591,12 +816,15 @@
       .map((r) => ({
         id: r.question.id,
         number: r.question.number,
-        target: r.question.target,
-        answer: r.question.answer,
+        unit: r.question.unit || '',
+        target: r.question.target || (r.question.unit ? `${r.question.unit} No.${r.question.number}` : `No.${r.question.number}`),
+        answer: stripMathMarkup(r.question.answer),
         okurigana: r.question.okurigana || '',
         sentence: buildPlainSentence(r.question),
-        userAnswer: r.userAnswer,
+        userAnswer: stripMathMarkup(r.userAnswer),
       }));
+
+    const unitSummary = buildUnitDiagnosis(qz.results, qz.unitsOrder || []);
 
     const record = {
       id: `rec-${Date.now()}`,
@@ -609,6 +837,7 @@
       total,
       score,
       missed: missedItems,
+      unitSummary: unitSummary.length ? unitSummary : undefined,
     };
 
     state.history.unshift(record);
@@ -623,20 +852,22 @@
     syncToWebhookIfConfigured(record);
   }
 
-  function getEncouragement(score) {
+  function getEncouragement(score, hasDiagnosis = false) {
     if (score === 100) return '満点！完璧にマスターしました！';
     if (score >= 90) return 'すばらしい！ほぼ完璧です！';
     if (score >= 80) return 'いい調子！あと少しで満点です！';
-    if (score >= 60) return 'よく頑張りました！間違えた漢字を復習しよう';
-    return 'まずは覚え直しから！繰り返すとすぐ伸びます';
+    if (score >= 60) return hasDiagnosis ? 'よく頑張りました！弱点単元から復習しよう' : 'よく頑張りました！間違えた問題を復習しよう';
+    return hasDiagnosis ? '今の弱点が見えました！基礎から1単元ずつ固めよう' : 'まずは覚え直しから！繰り返すとすぐ伸びます';
   }
 
   function renderResult() {
     renderHeader();
     const { record, results } = state.lastResult;
+    const hasDiagnosis = Array.isArray(record.unitSummary) && record.unitSummary.length > 0;
+
     $('result-set-name').textContent = `${record.setTitle}・${record.mode}（${record.scopeLabel}）`;
     $('result-score-pct').textContent = String(record.score);
-    $('result-heading').textContent = getEncouragement(record.score);
+    $('result-heading').textContent = getEncouragement(record.score, hasDiagnosis);
     $('result-fraction').textContent = `${record.correct} / ${record.total}問 正解`;
     $('result-sync-status').hidden = true;
 
@@ -658,29 +889,54 @@
       retryMissedBtn.hidden = true;
     }
 
+    // Unit Diagnosis Card
+    const diagCard = $('result-diagnosis-card');
+    if (hasDiagnosis) {
+      diagCard.hidden = false;
+      $('result-diagnosis-list').innerHTML = renderDiagnosisListHTML(record.unitSummary);
+      const adviceEl = $('result-diagnosis-advice');
+      adviceEl.innerHTML = buildDiagnosisAdviceHTML(record.unitSummary);
+      adviceEl.hidden = false;
+    } else {
+      diagCard.hidden = true;
+    }
+
     $('result-review-meta').textContent = missedCount > 0 ? `間違い ${missedCount}問` : '全問正解！';
 
     // Sort wrong items first for easy review
     const sorted = [...results].sort((a, b) => Number(a.isCorrect) - Number(b.isCorrect));
     $('result-review-list').innerHTML = sorted
-      .map(
-        (r) => `
+      .map((r) => {
+        const isMath = isMathQuestion(r.question);
+        const promptHTML = isMath
+          ? `${r.question.unit ? `<span class="mini-target">[${escapeHTML(r.question.unit)}]</span> ` : ''}${renderMathHTML(r.question.prompt)}${r.question.formula ? `（${renderMathHTML(r.question.formula)}）` : ''}`
+          : buildSentenceHTML(r.question, 'mini-target');
+        const ansHTML = isMath ? renderMathHTML(r.question.answer) : escapeHTML(r.question.answer);
+        const userHTML = isMath ? renderMathHTML(r.userAnswer) : escapeHTML(r.userAnswer);
+        return `
         <div class="review-item ${r.isCorrect ? '' : 'is-wrong'}">
           <span class="review-mark ${r.isCorrect ? 'is-ok' : 'is-err'}">${r.isCorrect ? '◎' : '×'}</span>
           <div class="review-body">
-            <p class="review-sentence">${buildSentenceHTML(r.question, 'mini-target')}</p>
+            <p class="review-sentence">${promptHTML}</p>
             <p class="review-reading">
-              正解：<strong>${escapeHTML(r.question.answer)}</strong>
+              正解：<strong>${ansHTML}</strong>
               ${
                 !r.isCorrect
-                  ? `<span class="review-wrong-input">回答：${escapeHTML(r.userAnswer)}</span>`
+                  ? `<span class="review-wrong-input">回答：${userHTML}</span>`
                   : ''
               }
             </p>
           </div>
-        </div>`
-      )
+        </div>`;
+      })
       .join('');
+  }
+
+  function formatWeakUnitsText(record) {
+    if (!Array.isArray(record.unitSummary) || !record.unitSummary.length) return '';
+    const needReview = record.unitSummary.filter((u) => u.status !== 'good');
+    if (!needReview.length) return '全単元ばっちり！';
+    return needReview.map((u) => `${u.unit}(${u.correct}/${u.total})`).join('、');
   }
 
   function buildShareText(record) {
@@ -691,13 +947,18 @@
             .map((m) => `${m.target}(${m.answer})${m.okurigana || ''}`)
             .join('、')
         : 'なし（全問正解！）';
-    return [
+    const lines = [
       `【学習結果${namePrefix}】${record.setTitle}`,
       `日時: ${formatDateTime(record.date)}`,
       `モード: ${record.mode}（${record.scopeLabel}）`,
       `結果: ${record.correct} / ${record.total}問 正解（${record.score}点）`,
-      `間違えた問題: ${missedText}`,
-    ].join('\n');
+    ];
+    const weakUnits = formatWeakUnitsText(record);
+    if (weakUnits) {
+      lines.push(`単元診断（要復習）: ${weakUnits}`);
+    }
+    lines.push(`間違えた問題: ${missedText}`);
+    return lines.join('\n');
   }
 
   async function shareRecord(record) {
@@ -742,6 +1003,10 @@
     statusEl.style.color = '';
     statusEl.hidden = false;
 
+    const weakUnits = formatWeakUnitsText(record);
+    const missedList = record.missed.map((m) => `${m.target}(${m.answer})`).join('、') || 'なし';
+    const missedCell = weakUnits ? `【要復習単元】${weakUnits} ／ ${missedList}` : missedList;
+
     const payload = {
       date: formatDateTime(record.date),
       name: state.settings.learnerName || '',
@@ -750,7 +1015,7 @@
       correct: record.correct,
       total: record.total,
       score: record.score,
-      missed: record.missed.map((m) => `${m.target}(${m.answer})`).join('、') || 'なし',
+      missed: missedCell,
     };
 
     try {
@@ -791,6 +1056,9 @@
       return;
     }
 
+    const isMathSet = setData.type === 'math-choice';
+    toggleBtn.querySelector('span:last-child').textContent = isMathSet ? '答えを隠す' : '読みを隠す';
+
     const filtered = setData.questions.filter((q) => {
       if (state.studyFilter === 'all') return true;
       return getQuestionStatus(q.id) === state.studyFilter;
@@ -812,6 +1080,31 @@
         const st = getQuestionStatus(q.id);
         const badge = statusLabels[st];
         const revealed = !state.studyMaskEnabled || state.studyRevealedIds.has(q.id);
+        const isMath = isMathQuestion(q);
+
+        if (isMath) {
+          return `
+            <button type="button" class="study-card" data-study-qid="${escapeHTML(q.id)}">
+              <div class="study-card-head">
+                <span class="study-num">No.${q.number}・${escapeHTML(q.unit || '')}${q.level ? `（${escapeHTML(q.level)}）` : ''}</span>
+                <span class="status-dot-pill ${badge.cls}">${badge.text}</span>
+              </div>
+              <p class="study-sentence is-math">${renderMathHTML(q.prompt || '')}</p>
+              ${q.formula ? `<div class="study-formula">${renderMathHTML(q.formula)}</div>` : ''}
+              ${
+                revealed
+                  ? `
+                  <div class="study-answer-box">
+                    <div class="study-reading-row">
+                      <span class="study-reading">答え：${renderMathHTML(q.answer)}</span>
+                    </div>
+                    <p class="study-meaning">${renderMathHTML((q.explanation || '').replace(/\n/g, ' '))}</p>
+                  </div>`
+                  : '<p class="study-tap-hint">タップして答えと解き方を見る</p>'
+              }
+            </button>
+          `;
+        }
 
         return `
           <button type="button" class="study-card" data-study-qid="${escapeHTML(q.id)}">
@@ -905,11 +1198,16 @@
       $('weak-words-list').innerHTML = weakWords
         .map((q) => {
           const p = state.progress[q.id];
+          const isMath = isMathQuestion(q);
+          const mainLabel = isMath
+            ? `[${q.unit || '数学'}] ${q.formula ? stripMathMarkup(q.formula) : `No.${q.number}`}`
+            : `${q.target}${q.okurigana || ''}`;
+          const answerLabel = isMath ? stripMathMarkup(q.answer) : q.answer;
           return `
             <div class="weak-word-row">
               <div>
-                <span class="weak-word-main">${escapeHTML(q.target)}${escapeHTML(q.okurigana || '')}</span>
-                <span class="weak-word-reading">${escapeHTML(q.answer)}</span>
+                <span class="weak-word-main">${escapeHTML(mainLabel)}</span>
+                <span class="weak-word-reading">${escapeHTML(answerLabel)}</span>
               </div>
               <span class="weak-word-miss">間違い ${p.wrong}回</span>
             </div>
@@ -957,10 +1255,19 @@
     $('history-detail-title').textContent = `${record.setTitle}：${record.score}点（${record.correct}/${record.total}問）`;
 
     const body = $('history-detail-body');
+    const blocks = [];
+
+    if (Array.isArray(record.unitSummary) && record.unitSummary.length > 0) {
+      blocks.push(`
+        <p class="option-label">単元別の理解度</p>
+        <div class="diagnosis-list">${renderDiagnosisListHTML(record.unitSummary)}</div>
+      `);
+    }
+
     if (!record.missed || record.missed.length === 0) {
-      body.innerHTML = '<div class="empty-state">全問正解でした！素晴らしい結果です。</div>';
+      blocks.push('<div class="empty-state">全問正解でした！素晴らしい結果です。</div>');
     } else {
-      body.innerHTML = `
+      blocks.push(`
         <p class="option-label">間違えた問題（${record.missed.length}問）</p>
         ${record.missed
           .map(
@@ -977,9 +1284,10 @@
           </div>`
           )
           .join('')}
-      `;
+      `);
     }
 
+    body.innerHTML = blocks.join('');
     $('history-detail-modal').hidden = false;
   }
 
@@ -1084,6 +1392,7 @@
         questions: shuffle(missedQuestions),
         mode: prev.mode,
         scopeLabel: `間違い復習 ${missedQuestions.length}問`,
+        unitsOrder: prev.unitsOrder,
       });
     });
 
@@ -1094,9 +1403,10 @@
         setId: prev.setId,
         title: prev.title,
         instruction: prev.instruction,
-        questions: shuffle(prev.questions),
+        questions: prev.unitsOrder && prev.unitsOrder.length ? prev.questions : shuffle(prev.questions),
         mode: prev.mode,
         scopeLabel: prev.scopeLabel,
+        unitsOrder: prev.unitsOrder,
       });
     });
 

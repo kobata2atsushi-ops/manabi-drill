@@ -171,6 +171,8 @@
           </div>
           <p id="quiz-instruction" class="prompt-instruction">色つきの部分の読み方を答えよう</p>
           <div id="quiz-sentence" class="prompt-sentence" lang="ja"></div>
+          <div id="quiz-formula" class="prompt-formula" hidden></div>
+          <div id="quiz-diagram" class="prompt-diagram" hidden></div>
         </article>
 
         <!-- Input Mode Area -->
@@ -210,17 +212,29 @@
             </div>
           </div>
           <div class="feedback-details">
-            <div class="detail-row">
+            <div id="feedback-row-meaning" class="detail-row">
               <span class="detail-label">意味</span>
               <p id="feedback-meaning" class="detail-value"></p>
             </div>
-            <div class="detail-row">
+            <div id="feedback-row-kanji" class="detail-row">
               <span class="detail-label">漢字</span>
               <p id="feedback-kanji-meta" class="detail-value"></p>
             </div>
-            <div class="detail-row">
+            <div id="feedback-row-compounds" class="detail-row">
               <span class="detail-label">熟語・用例</span>
               <div id="feedback-compounds" class="compound-chips"></div>
+            </div>
+            <div id="feedback-row-explain" class="detail-row" hidden>
+              <span class="detail-label">解き方</span>
+              <div id="feedback-explain" class="detail-value explain-steps"></div>
+            </div>
+            <div id="feedback-row-point" class="detail-row" hidden>
+              <span class="detail-label">ポイント</span>
+              <p id="feedback-point" class="detail-value point-box"></p>
+            </div>
+            <div id="feedback-row-unit" class="detail-row" hidden>
+              <span class="detail-label">単元</span>
+              <p id="feedback-unit" class="detail-value"></p>
             </div>
             <p id="feedback-note" class="feedback-note" hidden></p>
           </div>
@@ -254,6 +268,15 @@
             <button id="btn-retry-same" type="button" class="btn btn-secondary">もう一度挑戦</button>
           </div>
           <button id="btn-result-home" type="button" class="btn btn-ghost btn-block">ホームに戻る</button>
+        </div>
+
+        <div id="result-diagnosis-card" class="surface-card" hidden>
+          <div class="card-head">
+            <h3 class="card-title">単元別の理解度診断</h3>
+            <span class="card-meta">弱点チェック</span>
+          </div>
+          <div id="result-diagnosis-list" class="diagnosis-list"></div>
+          <div id="result-diagnosis-advice" class="diagnosis-advice" hidden></div>
         </div>
 
         <div class="surface-card">
@@ -296,7 +319,7 @@
         </button>
       </div>
 
-      <div class="option-group">
+      <div id="launch-mode-group" class="option-group">
         <span class="option-label">出題モード</span>
         <div class="segmented" role="radiogroup" aria-label="出題モード">
           <button type="button" class="seg-btn is-selected" data-opt-mode="input">
@@ -309,12 +332,13 @@
           </button>
         </div>
       </div>
+      <p id="launch-mode-note" class="helper-copy launch-mode-note" hidden></p>
 
       <div class="option-group">
         <span class="option-label">問題数・範囲</span>
         <div id="launch-scope-options" class="pill-options">
           <button type="button" class="pill-opt is-selected" data-opt-scope="all">全問（20問）</button>
-          <button type="button" class="pill-opt" data-opt-scope="10">ランダム10問</button>
+          <button type="button" class="pill-opt" data-opt-scope="10" id="opt-scope-10">ランダム10問</button>
           <button type="button" class="pill-opt" data-opt-scope="weak" id="opt-scope-weak" disabled>苦手だけ（0問）</button>
         </div>
       </div>
@@ -323,7 +347,7 @@
         <span class="option-label">出題順</span>
         <div class="pill-options">
           <button type="button" class="pill-opt is-selected" data-opt-order="random">ランダム</button>
-          <button type="button" class="pill-opt" data-opt-order="sequential">プリント順（1〜）</button>
+          <button type="button" class="pill-opt" data-opt-order="sequential" id="opt-order-sequential">プリント順（1〜）</button>
         </div>
       </div>
 

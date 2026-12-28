@@ -8,9 +8,26 @@
       "accent": "#C84B31",
       "accentSoft": "#FDF1EE",
       "description": "学校の漢字テスト例文から、太字の読み方と意味をマスター"
+    },
+    {
+      "id": "math",
+      "name": "中1数学",
+      "subject": "数学",
+      "accent": "#2D6A4F",
+      "accentSoft": "#EDF6F1",
+      "description": "中1の全7単元から弱点を見つけて基礎を固める"
     }
   ],
   "sets": [
+    {
+      "id": "math-g1-diagnostic-14",
+      "categoryId": "math",
+      "title": "中1数学 弱点診断テスト",
+      "subtitle": "全7単元の総復習（14問・単元別判定つき）",
+      "questionCount": 14,
+      "dataFile": "./data/sets/math-g1-diagnostic-14.json",
+      "tags": ["数学", "中1総復習", "弱点診断"]
+    },
     {
       "id": "kanji-11-moai",
       "categoryId": "kanji",
